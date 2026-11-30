@@ -25,5 +25,6 @@
 | [Phase 5 인증 초기 화면 오류](phase5-auth-initial-load-incident.md) | 2026-11-12 | 앱을 처음 열면 로그인 전에 `GET /api/auth/me`가 500 `INTERNAL_ERROR` | DB 의존성이 세션 쿠키 검사보다 먼저 실행됨. 쿠키 검사를 앞으로 옮겨 401로 응답하고, DB 미설정은 503으로 분류. Vite 프록시가 Java 서버를 가리키던 실행 구성도 바로잡음 |
 | [Docker Desktop 장애 원인 분석](DOCKER_TROUBLESHOOTING.md) | 2026-11-10 | Docker Desktop이 시작 직후 종료되어 PostgreSQL 컨테이너를 쓸 수 없음 | Inference manager용 Unix socket 자리에 손상된 Windows Reparse Point가 남아 있었음. 초기화·재설치 없이 해당 항목만 정리해 복구 |
 | [Docker Desktop 안전 복구 보고서](docker-desktop-safe-recovery.md) | 2026-11-15 | 같은 유형의 시작 실패가 재발 | 원인 가설 5개 비교. 남은 socket을 격리하자 다른 socket에서 같은 오류가 나, 원인을 4.86.0의 비정상 종료 후 socket 미제거 결함으로 좁힘. 공식 배포본으로 업데이트해 복구하고 기존 컨테이너·볼륨·DB 데이터 보존을 검증 |
+| [v2.1 E2E 첫 실행](v2.1-e2e-first-run.md) | 2026-11-30 | 실행된 적 없던 E2E 5건·시드가 첫 실행에서 실패(시드 `TypeError`, 엑셀 확정 500, 스펙 2건 불일치). 실행 전 리뷰에서 Vitest가 E2E 스펙을 수집해 CI를 깨뜨리는 문제도 발견 | 시드를 실제 서비스 API로 재작성, 템플릿 변수·JSON 인코딩 수정, 단언은 지우지 않고 실제 동작을 확인하도록 수정. 일회용 격리 DB에서 2회 연속 5/5 통과 |
 
 공통 원칙: 데이터를 지우는 조치(Factory Reset, 볼륨 삭제, WSL 등록 해제)는 하지 않았고, 비밀번호·토큰 같은 민감 정보는 조회하거나 출력하지 않았다.

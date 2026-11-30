@@ -113,6 +113,7 @@ PostgreSQL 17 (FK·CHECK·UNIQUE·EXCLUDE 제약, Alembic Migration 001~011)
 | [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) | 2026-09-01 | 도메인·포트 계층 분리, 단위 테스트 도입(Refactoring 1) |
 | [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) | 2026-09-03 | PostgreSQL 재설계 |
 | [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0) | 2026-11-21 | FastAPI + React 웹서비스로 전환 |
+| `v2.1` (릴리스 준비 중) | 2026-11-30 | GitHub Actions CI(`.github/workflows/ci.yml`), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건(로컬 격리 환경 5/5 통과, CI `e2e` job은 push 후 확인). 범위 동결 및 개인정보 보호 원칙에 따라 LLM 리포트·AI 평가·범용 Job/Worker 및 P1 백업 훈련(`12-03`)은 제외 |
 
 v1.x의 Java 코드는 이 브랜치에 포함하지 않고, 각 태그에 남아 있습니다. 버전별 변경 내용은 [Development History](docs/DEVELOPMENT_HISTORY.md) 2·3절에 있습니다.
 
@@ -151,13 +152,22 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 | 범위 | 결과 | 실행일 |
 |---|---|---|
-| 백엔드 DB 없는 테스트 | 166개 실행 · 통과 | 2026-11-25 |
-| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 | 2026-11-21 |
-| 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 | 2026-11-25 |
+| 백엔드 DB 없는 테스트 | 165개 실행 · 통과 + 1 skip(Linux 러너, PR #4 CI) | 2026-11-30 |
+| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 (PR #4 CI 및 로컬 PG) | 2026-11-30 |
+| 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 (PR #4 CI) | 2026-11-30 |
+| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 (로컬 격리 PostgreSQL, 2회 반복). CI `e2e` job은 아직 실행 전 | 2026-11-30 |
 
 - 수치는 **실행해서 통과한 테스트 수**이며, 커버리지는 측정하지 않았습니다.
-- 세 범위의 실행일이 서로 다릅니다. 한 시점에 모두 함께 실행한 결과가 아닙니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
+
+### E2E 실행 절차 (격리 테스트 DB 전용)
+
+E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때마다 `seed_e2e.py`를 다시 실행**해야 합니다.
+
+1. 격리 테스트 DB 기동 (`compose.postgres-test.yml`의 `postgres-test`, `ACADEMY_TEST_DB_PASSWORD` 필요)
+2. 테스트 DB 시드 (`ACADEMY_DB_MODE=test`, `ACADEMY_DB_TEST_MODE=1`, `ACADEMY_DATABASE_URL`, `ACADEMY_E2E_PASSWORD` 설정 후 `backend/scripts/seed_e2e.py` 실행 → `frontend/e2e-seed.json` 생성)
+3. 백엔드(`uvicorn app.main:app`, `ACADEMY_ENABLE_DB_APIS=1`, `ACADEMY_COOKIE_SECURE=0`) 및 프론트엔드(`npm run dev`) 서버 기동
+4. `frontend`에서 `npm run test:e2e` 실행 (`ACADEMY_E2E_PASSWORD`, `ACADEMY_E2E_SEED_FILE` 필요)
 
 ## 배포
 
@@ -190,15 +200,15 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 - 학부모 메시지는 모의 발송만 합니다. Java 버전의 실제 Gmail SMTP 발송은 옮기지 않았습니다.
 - Java 버전의 보강 신청 관리 기능은 아직 웹에 없습니다.
 - 로그인 시도 제한과 비밀번호 재설정 코드가 서버 메모리에 있어서, 워커 1개로 운영해야 하고 재시작하면 초기화됩니다.
-- 브라우저 E2E 자동화 테스트, 커버리지 측정, CI는 아직 없습니다.
+- 커버리지 측정은 아직 구성하지 않았습니다.
+- Playwright E2E는 핵심 흐름 5건만 다룹니다. 분석 화면의 `수업 목록 확인`·`평가 관리로 이동` 버튼처럼 자동 테스트가 없는 화면 이동이 남아 있습니다.
 
 ## 향후 계획
 
 미구현이며 범위·일정은 정하지 않았습니다.
 - 보호자 휴대전화 기반 SMS/LMS 발송 검토. 그 전에 외부 발송과 DB 트랜잭션 분리(INT-I1)가 필요함
 - Java 버전에 있던 보강 신청 관리의 웹 이식 검토
-- AI 기능 추가 검토
-- CI(자동 테스트·의존성 검사) 구성
+- 운영상 Gap이 재현되고 별도 승인이 있을 때만 조건부 v3.0(감사 이력 보완·백업 복구·관측성 등 단일 주제) 검토
 
 ## 라이선스
 
