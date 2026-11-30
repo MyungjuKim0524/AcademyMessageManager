@@ -350,7 +350,7 @@ def test_held_lessons_are_the_same_set_in_message_operations_and_analytics(data:
 def test_watchlist_flags_students_by_rule_with_reasons_and_report_compares_with_the_class(
     engine: Engine, world: dict
 ) -> None:
-    """관심 필요 학생 + 학생 학습 리포트 (rules revised 2026-11-20: each student's most recent
+    """관심 필요 학생 + 학생 학습 현황 (rules revised 2026-11-20: each student's most recent
     records — last 4 scored sessions per 평가 항목, last 4 lessons). Hand-made data, dates
     relative to today:
 

@@ -408,7 +408,7 @@ class AnalyticsService:
     def student_report(
         self, classroom_id: int, student_id: int, date_from: date, date_to: date
     ) -> dict:
-        """학생 학습 리포트: per 평가 항목, each session's score next to the class average of the
+        """학생 학습 현황: per 평가 항목, each session's score next to the class average of the
         same session; homework grades and attendance per lesson; the watch-list reasons."""
         grades = self.student_grades(classroom_id, student_id, date_from, date_to)
         attendance = self.student_attendance(classroom_id, student_id, date_from, date_to)

@@ -7871,7 +7871,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "학생 학습 리포트"
+        "summary": "학생 학습 현황"
       }
     },
     "/api/analytics/watchlist": {

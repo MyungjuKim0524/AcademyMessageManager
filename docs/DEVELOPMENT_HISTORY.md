@@ -40,7 +40,7 @@ Java 코드는 이 저장소에 포함하지 않는다(`.gitignore`의 `/src/`, 
 | 학원 주간 엑셀 업로드(시간대 시트 선택, 미리보기 → 확정) | 구현 | `backend/app/modules/lesson_upload/` |
 | 학부모 안내 메시지 생성·검토·확정·**모의 발송**·실패 재시도·반 단위 일괄 처리 | 구현(발송은 `MockSender`) | `backend/app/modules/notifications/` |
 | 메시지 처리 현황·누락 탐지 | 구현 | `backend/app/modules/message_operations/` |
-| 출결·성적 분석, 관심 필요 학생, 학생 학습 리포트, 대시보드 할 일 | 구현 | `backend/app/modules/analytics/` |
+| 출결·성적 분석, 관심 필요 학생, 학생 학습 현황, 대시보드 할 일 | 구현 | `backend/app/modules/analytics/` |
 | 구 CSV/XLSX 가져오기(`/api/imports*`) | **제거**(Phase 9.6, 사용자 승인) | `docs/archive/phases/phase9-6-ux-workflow-report.md` |
 | 실제 이메일·SMS 발송 | 미구현(모의 발송만). Java 버전의 Gmail SMTP 실발송은 이식하지 않음 | 8절 향후 검토 과제 |
 | 보강 신청 관리(Java v1.x: 화면에서 신청·완료·취소, 상태 규칙에는 승인 포함, 상태별 안내 문구) | **미이식**. `makeup_request` 테이블 모델만 있고 API·화면이 없다. 메시지는 결석일 때 고정 문장 하나만 넣는다 | `backend/app/modules/notifications/engine.py`(`MAKEUP_SENTENCE`), 9.9절 |
@@ -361,7 +361,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 반·학생·수강, 수업·출결·과제 등급·평가·성적·휴원/복귀
 - 학원 주간 엑셀 업로드(시간대 선택, 변경 없는 행 생략, 재업로드 시 바뀌는 값 미리 보기)
 - 학부모 안내 메시지 생성·검토·확정·모의 발송·재시도·반 일괄 처리, 처리 현황·누락 탐지
-- 출결·성적 분석, 관심 필요 학생, 학생 학습 리포트, 대시보드 할 일
+- 출결·성적 분석, 관심 필요 학생, 학생 학습 현황, 대시보드 할 일
 - Phase 11-2 보안 수정(SEC-01·02·03·06·07·08·09·11), Phase 11-3 정합성 수정(INT-01~04)
 - Phase 11-4: 성능·예외 처리(A), 운영 실행 모드(SEC-04)·유휴 만료(SEC-05)·비밀번호 변경·재설정(SEC-10)(B), 회귀·릴리스 준비(C)
 - 배포 보안 설정 가이드 확정본, GitHub 업로드 전 점검(11-5 Step 1), v2.0.0 GitHub 업로드(2026-11-21)

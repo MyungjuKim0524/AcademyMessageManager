@@ -56,4 +56,4 @@ finally {
 }
 
 Write-Host "Test DB remains running. Stop without deleting its volume:"
-Write-Host "docker compose -f $composeFile stop"
+Write-Host "docker stop academy-learningops-postgres-test"
