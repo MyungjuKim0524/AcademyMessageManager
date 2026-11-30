@@ -2,7 +2,9 @@
 
 > **2026-11-28 범위 재결정:** v2.1은 교사용 결정적 학습 인사이트, CI, 핵심 E2E에 집중한다. LLM 리포트·AI 평가·AI 전용 Job/Worker는 실행 범위에서 제외한다. 기존 `06_V30_DEVELOPMENT.md`는 최초 구상 기록으로만 보존하며 실행 계획은 `06_V30_CONDITIONAL.md`를 따른다.
 
-상태: 승인 전 계획안 · 기준일 2026-11-28 · 기존 v2.0 배포 유지
+상태: **v2.1.0 릴리스 완료(2026-11-30, G12·G13·G21 승인)** · 계획 기준일 2026-11-28 · 조건부 v3.0 미착수
+
+결과 증빙은 [`evidence/`](evidence/)에 있다: [Phase 12 기준선](evidence/phase12_baseline.md) · [Phase 13 분석 추적표](evidence/phase13_analytics_traceability.md) · [Phase 14 시연 절차와 남은 항목](evidence/phase14_demo_and_open_items.md). ADR 확정 결과는 [03 5절](03_ARCHITECTURE_ADR.md#5-v210-확정-결과-2026-11-30)에 있다.
 
 ## 에이전트 읽기 및 실행 순서
 
