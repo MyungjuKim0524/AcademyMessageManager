@@ -34,7 +34,7 @@
 
 - **구현 내용**: `.github/workflows/ci.yml` 신설 (`ubuntu-latest` 무료 러너, `permissions: contents: read`, `concurrency` 중복 취소, `timeout-minutes` backend 15 · frontend 25 · e2e 15, PostgreSQL `17.6-alpine` 서비스 포트 `55432:5432`로 `safety.py` 준수).
 - **G12 검증 근거**:
-  - **PR #4 CI 성공**: 백엔드 단위 **165 통과 + 1 skip**(Linux 러너), PostgreSQL 통합 **141 통과**, 프론트엔드 Vitest **16개 파일 121 통과**, 프로덕션 빌드 성공. `main` 병합 후 CI도 성공.
+  - **PR #4 CI 성공**: 백엔드 단위 **165 통과 + 1 skip**(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip), PostgreSQL 통합 **141 통과**, 프론트엔드 Vitest **16개 파일 121 통과**, 프로덕션 빌드 성공. `main` 병합 후 CI도 성공.
   - **probe PR #5 실패 감지**: 의도한 실패 테스트로 Backend job이 `exit 1` 실패함을 확인한 뒤 PR은 닫고 임시 브랜치는 삭제함.
   - **로컬 PostgreSQL 통합 테스트**: 격리 테스트 DB(`academy-learningops-postgres-test`) 대상 `scripts/run-postgres-integration.ps1` 통과 확인 후 `docker stop`으로 중지(볼륨 유지).
 

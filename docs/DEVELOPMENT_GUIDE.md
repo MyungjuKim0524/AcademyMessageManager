@@ -90,6 +90,43 @@ $env:ACADEMY_TEST_DB_PASSWORD = '<로컬 테스트 DB 비밀번호>'   # 현재 
 Remove-Item Env:ACADEMY_TEST_DB_PASSWORD
 ```
 
+**브라우저 E2E(Playwright, 5건)** 도 격리 테스트 DB에서만 실행한다. 시드(`backend/scripts/seed_e2e.py`)가 모든 테이블을 `TRUNCATE`하고 합성 데이터를 넣는다. DB 안전 가드 허용 목록(`ACADEMY_DB_MODE=test`, `ACADEMY_DB_TEST_MODE=1`, DB·사용자·호스트·포트)이 맞지 않으면 실행을 거부한다. 테스트가 DB 상태를 바꾸므로 **실행할 때마다 시드부터 다시** 돌린다.
+
+```powershell
+# 1) 격리 테스트 DB 기동 (compose는 dev·test 비밀번호 변수를 모두 요구한다)
+$env:ACADEMY_DEV_DB_PASSWORD = 'unused'                 # dev 컨테이너는 띄우지 않음
+$env:ACADEMY_TEST_DB_PASSWORD = '<로컬 테스트 DB 비밀번호>'
+docker compose -f compose.postgres-test.yml up -d --wait postgres-test
+
+# 2) 공통 환경
+$env:ACADEMY_DB_MODE = 'test'; $env:ACADEMY_DB_TEST_MODE = '1'
+$env:ACADEMY_DATABASE_URL = "postgresql+psycopg://academy_test:$($env:ACADEMY_TEST_DB_PASSWORD)@127.0.0.1:55432/academy_learningops_test"
+$env:ACADEMY_E2E_PASSWORD = '<12자 이상 합성 비밀번호>'   # 시드 계정 공통 비밀번호
+$env:ACADEMY_E2E_SEED_FILE = "$PWD\frontend\e2e-seed.json"
+
+# 3) 시드 → 서버 2개(각각 별도 창, 같은 환경 변수) → E2E
+cd backend; .\.venv\Scripts\python.exe scripts\seed_e2e.py | Out-File -Encoding ascii ..\frontend\e2e-seed.json; cd ..   # ASCII JSON(BOM 없음)
+#   창 A: $env:ACADEMY_ENABLE_DB_APIS='1'; $env:ACADEMY_COOKIE_SECURE='0'; cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+#   창 B: cd frontend; npm run dev
+cd frontend; npm run test:e2e
+
+# 4) 정리: 비밀번호 변수 삭제, 컨테이너는 stop만(볼륨 유지)
+Remove-Item Env:ACADEMY_TEST_DB_PASSWORD, Env:ACADEMY_E2E_PASSWORD, Env:ACADEMY_DATABASE_URL
+docker stop academy-learningops-postgres-test
+```
+
+- 브라우저는 `npx playwright install chromium`으로 한 번 설치한다.
+- 시드 결과(`frontend/e2e-seed.json`, `frontend/e2e-upload.xlsx`)와 `test-results/`는 Git에서 제외된다.
+- 첫 실행에서 겪은 문제와 해결은 [v2.1 E2E 첫 실행 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
+
+**CI(GitHub Actions, `.github/workflows/ci.yml`)** 는 `main` push와 모든 PR에서 job 3개를 실행한다. 운영 DB·운영 비밀값은 쓰지 않는다.
+
+| Job | 내용 |
+|---|---|
+| Backend | Ruff → DB 없는 pytest → 빈 DB에 Alembic 마이그레이션 → PostgreSQL 통합 테스트(일회용 PostgreSQL 17.6 서비스) |
+| Frontend | oxlint → Vitest → 프로덕션 빌드 |
+| E2E | 일회용 PostgreSQL 17.6 → 시드 → FastAPI·Vite 기동(30초 내 미준비 시 실패) → Playwright 5건 |
+
 - 전체 Vitest는 수 분(약 7~10분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
 - 커버리지는 측정하지 않는다(도구 미설치). 테스트 수치의 의미는 `docs/DEVELOPMENT_HISTORY.md` 9.8절을 본다.
 

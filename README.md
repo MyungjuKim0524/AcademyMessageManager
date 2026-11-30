@@ -152,7 +152,7 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 | 범위 | 결과 | 실행일 |
 |---|---|---|
-| 백엔드 DB 없는 테스트 | 165개 실행 · 통과 + 1 skip(Linux 러너, PR #4 CI) | 2026-11-30 |
+| 백엔드 DB 없는 테스트 | 165개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip, PR #4 CI) | 2026-11-30 |
 | PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 (PR #4 CI 및 로컬 PG) | 2026-11-30 |
 | 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 (PR #4 CI) | 2026-11-30 |
 | Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 (로컬 격리 PostgreSQL 2회 반복, PR #6 CI `e2e` job) | 2026-11-30 |
@@ -190,6 +190,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 | 데이터베이스 구조 | [ERD](docs/database/ERD.md)(현재, 자동 생성) · [Oracle → PostgreSQL 전환](docs/database/oracle-to-postgresql-migration.md) · 이전 ERD(v1.2·v1.3, `docs/database/`) |
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |
+| v2.1 계획·증빙 | [v2.1 문서 인덱스](docs/plans/v2.1-v3.0/00_README.md) · [시연 절차와 남은 항목](docs/plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md) |
 | 업무 자동화 실측 | [BENCHMARK](docs/BENCHMARK.md) |
 | 기술적 문제 해결·검증 | [기술 검증 인덱스](docs/troubleshooting/README.md) · [docs/reviews/](docs/reviews/) |
 | 배포·운영 | [보안 배포 설정 가이드](docs/deployment/phase11_5_security_deployment_guide.md) · [Neon 가이드](docs/deployment/phase11_5_a_neon_guide.md) |
