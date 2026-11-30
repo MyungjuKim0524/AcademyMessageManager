@@ -74,7 +74,7 @@ React 메뉴(`frontend/src/layout/AppLayout.tsx`):
 ### Java 릴리스별 발전 과정 (기존 저장소 태그 기준)
 
 아래 수치는 각 태그의 파일을 `git ls-tree`/`git show`로 직접 센 값이다. 경로는 기존 저장소 기준이다.
-태그: [`v1.0-legacy`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.0-legacy) · [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) · [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) · [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0)
+태그: [`v1.0-legacy`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.0-legacy) · [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) · [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) · [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0) · [`v2.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.1.0)
 
 | 버전 | 날짜 | 구조 | DB·접근 | 발송 | 테스트 |
 |---|---|---|---|---|---|
@@ -249,6 +249,20 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - 발견: 없는 경로의 404 응답 본문이 `INTERNAL_ERROR`("요청 처리 중 오류가 발생했습니다.")다(`backend/app/main.py`의 `http_error_handler`). 상태 코드는 404라 노출은 없다.
   - 수정(2026-11-25): 404는 `NOT_FOUND`("요청한 기능을 사용할 수 없습니다.")로 응답한다(`http_error_handler`). 회귀 테스트 `backend/tests/test_api.py::test_unknown_path_is_a_plain_not_found`.
   - 서버 깨우기(2026-11-25, 커밋 `1dc2db6`, 프론트엔드 전용): Render 무료 인스턴스가 유휴 후 잠들면 첫 로그인이 요청 시간 초과로 실패했다. 로그인 화면이 먼저 `/api/health`로 서버를 깨우고(최대 90초 대기) 응답 뒤에 로그인·재설정 요청을 보낸다. 시간 초과된 로그인은 자동 재시도하지 않는다(`frontend/src/shared/api/serverWake.ts`).
+
+### v2.1 (Phase 12~14) — CI, 분석 재사용 증빙, 핵심 E2E (2026-11-29 ~ 11-30)
+
+- **범위 동결 및 제외**: 신규 제품 영역·API·테이블·인프라 및 LLM 리포트·AI 평가·범용 Job/Worker는 학생 개인정보 보호와 범위 동결 원칙에 따라 제외했다. P1 백업·복구 훈련(`Task 12-03`)은 일정 우선순위에 따라 제외했다.
+- **용어 정리(Task 13-02, 2026-11-29, `main` `d024050` 병합)**: AI 생성 리포트로 오해되지 않도록 UI·문서·OpenAPI summary의 “학생 학습 리포트”를 “학생 학습 현황”으로 정리했다(API 경로·응답 스키마 유지).
+- **CI 구축(Phase 12, `main` `d024050` 병합)**: `.github/workflows/ci.yml`을 추가해 PR/push마다 Ruff, pytest 단위·PostgreSQL `17.6-alpine`(포트 `55432`) 통합, oxlint, Vitest, Vite 빌드를 자동 실행한다.
+  - **PR #4 CI 성공(2026-11-30)**: 백엔드 단위 **165 통과 + 1 skip**(Linux 러너), PostgreSQL 통합 **141 통과**, 프론트엔드 Vitest **16개 파일 121 통과**, 빌드 성공. `main` 병합 후 CI도 성공했고, 로컬 PostgreSQL 통합 테스트도 통과했다.
+  - **probe PR #5 실패 감지**: 의도한 실패 테스트로 Backend job이 `exit 1`로 실패함을 확인한 뒤 PR은 닫고 브랜치를 삭제했다.
+- **Analytics 재사용 감사(Phase 13-01)**: `docs/plans/v2.1-v3.0/evidence/phase13_analytics_traceability.md`에서 R12~R14 22개 항목을 대조해 `REUSED(PASS)` 20건, `PARTIAL` 2건(권한 경계 및 원본 이동의 브라우저 검증), `GAP` 0건으로 판정하고 기존 모듈 재사용을 확정했다(G13, 2026-11-30 사용자 승인). E2E 실행 후 갱신: 권한 상태는 브라우저로 확인되어 `REUSED`, 원본 이동은 `수업 목록 확인`·`평가 관리로 이동` 버튼이 자동 테스트 밖이라 `PARTIAL` 유지(추적표 5절, REUSED 21 · PARTIAL 1 · GAP 0). 첫 실행의 문제와 수정 과정은 [트러블슈팅 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
+- **핵심 E2E 구현(Phase 14-A1 · 14-A2, `v2.1/phase-13` 미커밋 작업)**:
+  - Playwright E2E 5건(`frontend/e2e/auth-rbac.spec.ts` 3건, `frontend/e2e/workflows.spec.ts` 2건), 격리 테스트 DB 시드(`backend/scripts/seed_e2e.py`), CI `e2e` job(30초 안에 서버 미준비 시 실패 처리), `vite.config.ts`의 `e2e/**` 제외, `playwright.config.ts`의 `retries: 0` 설정을 추가했다.
+  - **첫 실행에서 드러난 문제와 수정(2026-11-30)**: 작성 직후 한 번도 실행되지 않았던 시드는 실제 서비스 API와 호출 형태가 달라 바로 실패했다(`LearningOpsService(db)`·메서드별 `principal`, `assign`·`enroll`, `AttendanceItem.status`, `GradeItem.result_status`, 수업 생성 시 `status="COMPLETED"`). 시드가 직접 넣은 템플릿은 지원하지 않는 변수(`{수업일}`·`{점수요약}`)를 써서 엑셀 확정이 500으로 끝났다(API로 저장하면 검증에서 막히는 값). 스펙 2건은 실제 화면과 달랐다: 교사가 `/staff`로 가면 주소는 그대로 두고 권한 없음 화면을 보이며, 검토·발송 탭의 기본은 반 일괄 처리다. 단언을 지우지 않고 실제 동작(권한 없음 표시 + 직원 목록 비노출, 일괄 확정 → 확정분 모의 발송 결과)을 확인하도록 바꿨다. Windows 콘솔에서도 시드 JSON이 깨지지 않도록 ASCII 이스케이프로 출력한다.
+  - **결과**: 일회용 격리 PostgreSQL 17.6 + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 **5/5 통과**(약 20초). PR #6 CI `e2e` job 5/5 통과(Playwright + 격리 PostgreSQL 17.6, 약 1분 30초).
+- **릴리스(G21, 2026-11-30 사용자 승인)**: 태그 `v2.1.0`.
 
 ## 4. Database Architecture
 
@@ -685,6 +699,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
   - 브라우저 E2E 자동화는 없다(수동 체크리스트).
   - CI는 미구성이다.
   - 전체 Vitest는 약 7~10분 걸린다.
+  - (v2.1에서 변경, 새 절 참고)
 
 ### 9.9 웹에서 빠지거나 약해진 것
 
