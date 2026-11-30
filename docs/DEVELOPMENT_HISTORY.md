@@ -74,7 +74,7 @@ React 메뉴(`frontend/src/layout/AppLayout.tsx`):
 ### Java 릴리스별 발전 과정 (기존 저장소 태그 기준)
 
 아래 수치는 각 태그의 파일을 `git ls-tree`/`git show`로 직접 센 값이다. 경로는 기존 저장소 기준이다.
-태그: [`v1.0-legacy`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.0-legacy) · [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) · [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) · [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0)
+태그: [`v1.0-legacy`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.0-legacy) · [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) · [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) · [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0) · [`v2.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.1.0)
 
 | 버전 | 날짜 | 구조 | DB·접근 | 발송 | 테스트 |
 |---|---|---|---|---|---|
@@ -261,7 +261,8 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - **핵심 E2E 구현(Phase 14-A1 · 14-A2, `v2.1/phase-13` 미커밋 작업)**:
   - Playwright E2E 5건(`frontend/e2e/auth-rbac.spec.ts` 3건, `frontend/e2e/workflows.spec.ts` 2건), 격리 테스트 DB 시드(`backend/scripts/seed_e2e.py`), CI `e2e` job(30초 안에 서버 미준비 시 실패 처리), `vite.config.ts`의 `e2e/**` 제외, `playwright.config.ts`의 `retries: 0` 설정을 추가했다.
   - **첫 실행에서 드러난 문제와 수정(2026-11-30)**: 작성 직후 한 번도 실행되지 않았던 시드는 실제 서비스 API와 호출 형태가 달라 바로 실패했다(`LearningOpsService(db)`·메서드별 `principal`, `assign`·`enroll`, `AttendanceItem.status`, `GradeItem.result_status`, 수업 생성 시 `status="COMPLETED"`). 시드가 직접 넣은 템플릿은 지원하지 않는 변수(`{수업일}`·`{점수요약}`)를 써서 엑셀 확정이 500으로 끝났다(API로 저장하면 검증에서 막히는 값). 스펙 2건은 실제 화면과 달랐다: 교사가 `/staff`로 가면 주소는 그대로 두고 권한 없음 화면을 보이며, 검토·발송 탭의 기본은 반 일괄 처리다. 단언을 지우지 않고 실제 동작(권한 없음 표시 + 직원 목록 비노출, 일괄 확정 → 확정분 모의 발송 결과)을 확인하도록 바꿨다. Windows 콘솔에서도 시드 JSON이 깨지지 않도록 ASCII 이스케이프로 출력한다.
-  - **결과**: 일회용 격리 PostgreSQL 17.6 + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 **5/5 통과**(약 20초). CI `e2e` job은 push 후 확인한다.
+  - **결과**: 일회용 격리 PostgreSQL 17.6 + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 **5/5 통과**(약 20초). PR #6 CI `e2e` job 5/5 통과(Playwright + 격리 PostgreSQL 17.6, 약 1분 30초).
+- **릴리스(G21, 2026-11-30 사용자 승인)**: 태그 `v2.1.0`.
 
 ## 4. Database Architecture
 

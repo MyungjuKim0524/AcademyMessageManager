@@ -70,7 +70,7 @@
 
 ## 5. E2E 실행 후 갱신 (2026-11-30)
 
-위 1~4절은 Task 13-01 시점(E2E 실행 전)의 판정이다. 이후 E2E 5건을 일회용 격리 PostgreSQL + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 모두 통과했다(CI `e2e` job은 push 후 확인).
+위 1~4절은 Task 13-01 시점(E2E 실행 전)의 판정이다. 이후 E2E 5건을 일회용 격리 PostgreSQL + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 모두 통과했다. 이어서 PR #6 CI `e2e` job 5/5 통과.
 
 | 13-01 PARTIAL 항목 | 브라우저 검증 내용 (`frontend/e2e/`) | 갱신 판정 |
 |---|---|---|

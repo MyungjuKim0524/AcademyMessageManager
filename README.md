@@ -113,7 +113,7 @@ PostgreSQL 17 (FK·CHECK·UNIQUE·EXCLUDE 제약, Alembic Migration 001~011)
 | [`v1.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.1.0) | 2026-09-01 | 도메인·포트 계층 분리, 단위 테스트 도입(Refactoring 1) |
 | [`v1.2.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v1.2.0) | 2026-09-03 | PostgreSQL 재설계 |
 | [`v2.0.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.0.0) | 2026-11-21 | FastAPI + React 웹서비스로 전환 |
-| `v2.1` (릴리스 준비 중) | 2026-11-30 | GitHub Actions CI(`.github/workflows/ci.yml`), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건(로컬 격리 환경 5/5 통과, CI `e2e` job은 push 후 확인). 범위 동결 및 개인정보 보호 원칙에 따라 LLM 리포트·AI 평가·범용 Job/Worker 및 P1 백업 훈련(`12-03`)은 제외 |
+| [`v2.1.0`](https://github.com/MyungjuKim0524/AcademyMessageManager/tree/v2.1.0) | 2026-11-30 | GitHub Actions CI(`.github/workflows/ci.yml`), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건(로컬 격리 환경 2회·PR #6 CI `e2e` job 5/5 통과). 범위 동결 및 개인정보 보호 원칙에 따라 LLM 리포트·AI 평가·범용 Job/Worker 및 P1 백업 훈련(`12-03`)은 제외 |
 
 v1.x의 Java 코드는 이 브랜치에 포함하지 않고, 각 태그에 남아 있습니다. 버전별 변경 내용은 [Development History](docs/DEVELOPMENT_HISTORY.md) 2·3절에 있습니다.
 
@@ -155,7 +155,7 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 | 백엔드 DB 없는 테스트 | 165개 실행 · 통과 + 1 skip(Linux 러너, PR #4 CI) | 2026-11-30 |
 | PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 (PR #4 CI 및 로컬 PG) | 2026-11-30 |
 | 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 (PR #4 CI) | 2026-11-30 |
-| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 (로컬 격리 PostgreSQL, 2회 반복). CI `e2e` job은 아직 실행 전 | 2026-11-30 |
+| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 (로컬 격리 PostgreSQL 2회 반복, PR #6 CI `e2e` job) | 2026-11-30 |
 
 - 수치는 **실행해서 통과한 테스트 수**이며, 커버리지는 측정하지 않았습니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
