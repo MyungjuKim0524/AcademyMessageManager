@@ -167,7 +167,7 @@ describe('AnalyticsPage', () => {
     expect(within(item).getByText('최근 4회 수업 중 결석·미응시 2회 (결석 1, 미응시 1)')).toBeInTheDocument()
     fireEvent.click(screen.getByText('판단 기준'))
     expect(await screen.findByText('점수: 같은 평가 항목의 최근 4회 중 3회 이상 같은 회차 반 평균보다 15%p 이상 낮음')).toBeInTheDocument()
-    fireEvent.click(within(item).getByText('리포트 보기'))
+    fireEvent.click(within(item).getByText('학습 현황 보기'))
     await waitFor(() => expect(api.getStudentReport).toHaveBeenCalledWith(12, { classroomId: 1, dateFrom: '2026-10-01', dateTo: '2026-10-31' }))
   })
 

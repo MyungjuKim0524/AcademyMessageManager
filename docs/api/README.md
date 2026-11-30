@@ -133,7 +133,7 @@
 | `GET` | `/api/analytics/grades/assessments/{assessment_id}` | 직원 |  |  | 평가별 성적 상세 |
 | `GET` | `/api/analytics/grades/students/{student_id}` | 직원 |  |  | 학생별 성적 추이 |
 | `GET` | `/api/analytics/watchlist` | 직원 |  |  | 관심 필요 학생 |
-| `GET` | `/api/analytics/students/{student_id}/report` | 직원 |  |  | 학생 학습 리포트 |
+| `GET` | `/api/analytics/students/{student_id}/report` | 직원 |  |  | 학생 학습 현황 |
 
 ## 상태 확인·이전 미리보기(레거시)
 

@@ -96,7 +96,7 @@ def watchlist(principal: Reader, db: Db, classroom_id: ClassroomId):
 
 
 @router.get(
-    "/students/{student_id}/report", summary="학생 학습 리포트", response_model=StudentReport
+    "/students/{student_id}/report", summary="학생 학습 현황", response_model=StudentReport
 )
 def student_report(
     student_id: int,

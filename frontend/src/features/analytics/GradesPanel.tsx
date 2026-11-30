@@ -51,7 +51,7 @@ export function GradesPanel({ period, studentId, assessmentId, onStudent, onAsse
               dataSource={watch.data.students}
               locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="기준에 해당하는 학생이 없습니다." /> }}
               renderItem={(row) => (
-                <List.Item actions={[<Button key="r" size="small" type={row.student_id === studentId ? 'primary' : 'default'} onClick={() => onStudent(row.student_id)}>리포트 보기</Button>]}>
+                <List.Item actions={[<Button key="r" size="small" type={row.student_id === studentId ? 'primary' : 'default'} onClick={() => onStudent(row.student_id)}>학습 현황 보기</Button>]}>
                   <Space direction="vertical" size={2}>
                     <Typography.Text strong>{row.student_name}</Typography.Text>
                     <Space size={[4, 4]} wrap>{row.reasons.map((reason) => <Tag key={reason.text} color="volcano">{reason.text}</Tag>)}</Space>
@@ -67,7 +67,7 @@ export function GradesPanel({ period, studentId, assessmentId, onStudent, onAsse
         )}
       </Card>
 
-      <Card size="small" title="학생 학습 리포트">
+      <Card size="small" title="학생 학습 현황">
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Select aria-label="학생 선택" placeholder="학생 선택" style={{ width: 240 }} showSearch optionFilterProp="label" allowClear
             value={studentId ?? undefined} loading={students.loading}

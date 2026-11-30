@@ -151,7 +151,7 @@ class StudentGradeTrend(Schema):
     rows: list[GradeTrendRow]
 
 
-# ----------------------------------------- 관심 필요 학생 · 학생 학습 리포트 (2026-11-20)
+# ----------------------------------------- 관심 필요 학생 · 학생 학습 현황 (2026-11-20)
 class WatchReason(Schema):
     code: Literal["LOW_SCORE", "DECLINING", "HOMEWORK_C", "ABSENCE"]
     title: str | None  # 평가 항목 for the score rules
