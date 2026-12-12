@@ -13,6 +13,9 @@ ALLOWED_DATABASES = {
 }
 
 
+# The only driver installed and used by every development/test URL in this repository.
+LOCAL_DRIVER = "postgresql+psycopg"
+
 PRODUCTION_SSL_MODES = frozenset({"require", "verify-ca", "verify-full"})
 
 
@@ -52,8 +55,17 @@ def validate_test_database_url(raw_url: str) -> URL:
             "테스트 DB 대상이 허용 목록과 일치하지 않습니다: "
             f"database={url.database}, user={url.username}, host={url.host}, port={url.port}"
         )
-    if url.get_backend_name() != "postgresql":
-        raise UnsafeDatabaseError("PostgreSQL 테스트 DB만 허용됩니다.")
+    if url.drivername != LOCAL_DRIVER:
+        raise UnsafeDatabaseError(f"development/test DB는 {LOCAL_DRIVER} 드라이버만 허용됩니다.")
+    # CI-03: SQLAlchemy's psycopg dialect does ``opts.update(url.query)``, so a query option such
+    # as ``dbname`` / ``host`` / ``hostaddr`` / ``service`` / ``options`` would silently replace
+    # the target checked above. The local databases need no query option: reject all of them
+    # (allow-list is empty; names only in the message, never values).
+    if url.query:
+        names = ", ".join(sorted(str(name)[:40] for name in url.query))
+        raise UnsafeDatabaseError(
+            f"development/test DB URL에는 쿼리 옵션을 쓸 수 없습니다: {names}"
+        )
     return url
 
 
