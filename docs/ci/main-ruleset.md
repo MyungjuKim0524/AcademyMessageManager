@@ -3,6 +3,8 @@
 `docs/ci/main-ruleset.json`은 기본 브랜치(`main`)를 보호하는 GitHub Ruleset 정의다.
 **이 저장소의 파일은 정의일 뿐이며, 적용하기 전에는 GitHub 설정이 바뀌지 않는다.** 적용은 저장소 관리자가 직접 한다.
 
+> **적용 완료(2026-12-12)**: 이 정의를 `main protection` Ruleset(id `29362609`, `enforcement: active`)으로 적용했다. 아래 "작성 시점 상태"는 적용 전 기록이다.
+
 - 대상 저장소: `MyungjuKim0524/AcademyMessageManager` (`git remote get-url origin`에서 읽은 값)
 - 기본 브랜치: `main` (`gh api repos/MyungjuKim0524/AcademyMessageManager --jq .default_branch`로 확인)
 - 작성 시점(2026-12-12) 상태: Ruleset 0개, 클래식 브랜치 보호 없음(`Branch not protected`)
