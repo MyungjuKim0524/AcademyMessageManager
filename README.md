@@ -102,7 +102,7 @@ PostgreSQL 17 (FK·CHECK·UNIQUE·EXCLUDE 제약, Alembic Migration 001~011)
 | Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.1, Alembic, Psycopg 3, Uvicorn, Argon2, openpyxl + defusedxml |
 | Frontend | React 19, TypeScript, Vite, Ant Design, TanStack Query, Axios, React Router |
 | Database | PostgreSQL 17 |
-| Test·Quality | pytest, Vitest, Testing Library, Ruff, oxlint |
+| Test·Quality | pytest, Vitest, Testing Library, Playwright, Ruff, oxlint, GitHub Actions CI |
 | Infra | Docker Compose(로컬 DB), 배포: Vercel(React) · Render(FastAPI) · Neon(PostgreSQL) |
 
 ## 버전 이력

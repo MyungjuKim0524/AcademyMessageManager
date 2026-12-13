@@ -1,6 +1,6 @@
 # Academy LearningOps — Development History & Architecture
 
-작성일: 2026-11-10 · **최종 갱신: 2026-11-25 (배포 후 점검, 서버 깨우기, 문서 정리 반영)**  
+작성일: 2026-11-10 · **최종 갱신: 2026-12-13 (v2.1 릴리스, 릴리스 후 CI 보강·main Ruleset 반영)**  
 근거 기준:
 - 현재 저장소의 소스·설정·Alembic 마이그레이션, `docs/` Phase 보고서와 `docs/reviews/` 결과 문서
 - 기존 Java 저장소(GitHub `AcademyMessageManager`)의 태그 `v1.0-legacy`·`v1.1.0`·`v1.2.0`. 태그 시점의 코드를 직접 읽어 확인했고, 릴리스 설명만으로 구현을 단정하지 않았다.
@@ -258,12 +258,13 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - **PR #4 CI 성공(2026-11-30)**: 백엔드 단위 **165 통과 + 1 skip**(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip), PostgreSQL 통합 **141 통과**, 프론트엔드 Vitest **16개 파일 121 통과**, 빌드 성공. `main` 병합 후 CI도 성공했고, 로컬 PostgreSQL 통합 테스트도 통과했다.
   - **probe PR #5 실패 감지**: 의도한 실패 테스트로 Backend job이 `exit 1`로 실패함을 확인한 뒤 PR은 닫고 브랜치를 삭제했다.
 - **Analytics 재사용 감사(Phase 13-01)**: `docs/plans/v2.1-v3.0/evidence/phase13_analytics_traceability.md`에서 R12~R14 22개 항목을 대조해 `REUSED(PASS)` 20건, `PARTIAL` 2건(권한 경계 및 원본 이동의 브라우저 검증), `GAP` 0건으로 판정하고 기존 모듈 재사용을 확정했다(G13, 2026-11-30 사용자 승인). E2E 실행 후 갱신: 권한 상태는 브라우저로 확인되어 `REUSED`, 원본 이동은 `수업 목록 확인`·`평가 관리로 이동` 버튼이 자동 테스트 밖이라 `PARTIAL` 유지(추적표 5절, REUSED 21 · PARTIAL 1 · GAP 0). 첫 실행의 문제와 수정 과정은 [트러블슈팅 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
-- **핵심 E2E 구현(Phase 14-A1 · 14-A2, `v2.1/phase-13` 미커밋 작업)**:
+- **핵심 E2E 구현(Phase 14-A1 · 14-A2, PR #6으로 `main` 병합)**:
   - Playwright E2E 5건(`frontend/e2e/auth-rbac.spec.ts` 3건, `frontend/e2e/workflows.spec.ts` 2건), 격리 테스트 DB 시드(`backend/scripts/seed_e2e.py`), CI `e2e` job(30초 안에 서버 미준비 시 실패 처리), `vite.config.ts`의 `e2e/**` 제외, `playwright.config.ts`의 `retries: 0` 설정을 추가했다.
   - **첫 실행에서 드러난 문제와 수정(2026-11-30)**: 작성 직후 한 번도 실행되지 않았던 시드는 실제 서비스 API와 호출 형태가 달라 바로 실패했다(`LearningOpsService(db)`·메서드별 `principal`, `assign`·`enroll`, `AttendanceItem.status`, `GradeItem.result_status`, 수업 생성 시 `status="COMPLETED"`). 시드가 직접 넣은 템플릿은 지원하지 않는 변수(`{수업일}`·`{점수요약}`)를 써서 엑셀 확정이 500으로 끝났다(API로 저장하면 검증에서 막히는 값). 스펙 2건은 실제 화면과 달랐다: 교사가 `/staff`로 가면 주소는 그대로 두고 권한 없음 화면을 보이며, 검토·발송 탭의 기본은 반 일괄 처리다. 단언을 지우지 않고 실제 동작(권한 없음 표시 + 직원 목록 비노출, 일괄 확정 → 확정분 모의 발송 결과)을 확인하도록 바꿨다. Windows 콘솔에서도 시드 JSON이 깨지지 않도록 ASCII 이스케이프로 출력한다.
   - **결과**: 일회용 격리 PostgreSQL 17.6 + FastAPI + Vite 환경에서 시드부터 2회 반복 실행해 **5/5 통과**(약 20초). PR #6 CI `e2e` job 5/5 통과(Playwright + 격리 PostgreSQL 17.6, 약 1분 30초).
 - **릴리스(G21, 2026-11-30 사용자 승인)**: 태그 `v2.1.0`. 병합 후 Vercel 배포 성공, 운영 `/api/health` `UP` 확인.
 - **마무리 문서**: 시연 절차와 남은 항목(`docs/plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md`), ADR 확정 결과(`03_ARCHITECTURE_ADR.md` 5절), 개발 가이드 4절에 E2E·CI 실행 방법 추가.
+- **릴리스 후 CI 보강(2026-12-12, PR #8)**: 외부 감사에서 지적된 CI 항목을 고쳤다. Job 이름 고정(`Backend`·`Frontend`·`E2E`), 필수 PostgreSQL 테스트 모듈이 실제로 실행됐는지 확인하는 단계, Action 버전 고정과 `ci-constraints.txt`로 의존성 고정, 개발·테스트 DB URL의 쿼리 옵션 거부(CI-03~06). 이어서 `main` 브랜치 Ruleset을 적용해 직접 push·force push·삭제를 막고, 세 Job이 통과한 PR로만 병합되게 했다(CI-01, [`docs/ci/main-ruleset.md`](ci/main-ruleset.md)).
 
 ## 4. Database Architecture
 
@@ -363,6 +364,12 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | `tsc -b`, `oxlint`, `npm run build` | PASS | 2026-11-25 (`verify-all.ps1`) |
 | `pip-audit`, `npm audit` | 알려진 취약점 0 | 2026-11-20 (Phase 11-2-B-2) |
 | `mvn test`(Java) | 48 PASS(마지막 기록) | Phase 9 — 이후 미재실행. Java는 이 저장소에 없다 |
+| CI `Backend`: `pytest -m "not postgres"` | 165 PASS · 1 SKIP(로컬 전용 샘플 엑셀 없음) | 2026-11-30 (PR #4 CI) |
+| CI `Backend`: `pytest -m postgres`(일회용 PostgreSQL 17.6) | 141 PASS | 2026-11-30 (PR #4 CI, 로컬 격리 DB도 통과) |
+| CI `Frontend`: `vitest run` | 16 파일 · 121 PASS | 2026-11-30 (PR #4 CI) |
+| Playwright E2E | 5/5 PASS | 2026-11-30 (로컬 격리 DB 2회, PR #6 CI `e2e` job) |
+
+- v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
 - 11-2부터 실패하던 Vitest 1건("uploads only the chosen time slot…")은 11-4-C에서 원인을 해결했다. 제품 결함이 아니라 antd `Checkbox.Group`의 값 등록 타이밍 문제였고, 테스트를 고쳤다.
 - 11-4-C 이후의 화면 문구 변경(3절 "화면 문구·배치 조정")은 먼저 영향받는 폴더만 실행했다(learningops·staff·message-operations 37, notifications·analytics 31, 모두 PASS). 이어서 전체 Vitest를 다시 실행해 113/113 PASS를 확인했다.
@@ -382,6 +389,8 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 배포 보안 설정 가이드 확정본, GitHub 업로드 전 점검(11-5 Step 1), v2.0.0 GitHub 업로드(2026-11-21)
 - 클라우드 배포(2026-11-24): Vercel · Render · Neon. 배포 후 점검 결과는 3절 Phase 11 "11-5 클라우드 배포"
 - 개발 DB를 head(011)로 갱신(2026-11-21, 백업 후)
+- v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
+- 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
 
 ### 부분 완료 또는 검증 필요
 
@@ -395,9 +404,9 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 ### 미완료
 
 - 보강 신청 관리의 웹 이식(Java v1.x 기능 누락, 9.9절). 배포 후 검토한다.
-- AI 기능(향후 검토, 범위 미정)
+- AI 기능: 2026-11-28에 범위에서 제외했다(학생 개인정보 보호). 재검토 조건은 [`plans/v2.1-v3.0/00_README.md`](plans/v2.1-v3.0/00_README.md) "AI 범위 제외 결정"
 - 실제 발송 채널과 발송 트랜잭션 분리(INT-I1), 발송 이력 전용 화면
-- CI/CD, 운영 모니터링, 백업·복구 자동화
+- 운영 모니터링, 백업·복구(P1 백업 훈련 `12-03`은 v2.1에서 제외), CI의 `pip-audit`·`npm audit` 단계. CI 자체는 v2.1에서 구축했다
 - Kafka 이벤트(보류)
 
 ## 8. Future Roadmap
@@ -409,14 +418,16 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | ~~Phase 11-4~~ 완료 | 운영 실행 모드(SEC-04), 유휴 만료(SEC-05), 비밀번호 변경·재설정(SEC-10), 기존 React 실패 테스트 수정 | `phase11_4_b_runtime_account_results.md`, `phase11_4_release_readiness.md` |
 | ~~Phase 11-5~~ 배포 완료(2026-11-24) | GitHub 업로드(2026-11-21), 사용자가 직접 수행한 배포(Neon + Render + Vercel)와 배포 직후 점검(미확인 항목은 7절). **남은 것**: CI에 pip-audit·npm audit 추가 | `deployment/phase11_5_security_deployment_guide.md`, `deployment/phase11_5_a_neon_guide.md`, `phase11_4_release_readiness.md` 7~11절 |
 | 배포 이후 | 보강 신청 관리 웹 이식 여부 결정. 현재 릴리스에는 넣지 않고, 업무 안정화·배포 후 필요성과 구현 비용을 검토한다 | 9.9절, `ENGINEERING_RETROSPECTIVE.md` 9절 |
-| 미정(범위·일정 미정) | **AI 기능 추가 검토**. FastAPI(Python)를 고른 이유 중 하나로, 학원 업무 자동화에 AI 기능을 더하는 방향이다. 구체 기능·데이터·개인정보 처리 방식은 정해지지 않았고, 현재 코드에 AI 기능은 없다 | `ENGINEERING_RETROSPECTIVE.md` 1절 |
+| ~~v2.1~~ 릴리스 완료(2026-11-30) | CI, 학습 분석 재사용 증빙, 핵심 E2E. 남은 항목은 시연 절차 문서에 있다 | `plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md` |
+| 조건부 v3.0(미착수) | 운영에서 재현된 Gap 하나만 해결한다. Gap·수용 기준·별도 승인이 없으면 착수하지 않는다 | `plans/v2.1-v3.0/06_V30_CONDITIONAL.md` |
+| 제외(2026-11-28) | **AI 기능**. 처음에는 FastAPI(Python)를 고른 이유 중 하나였으나, 학생 개인정보를 외부 AI API로 보내는 위험을 통제할 수 없어 범위에서 뺐다. 교사용 문제는 결정적 SQL/Python 지표로 해결한다 | `plans/v2.1-v3.0/00_README.md`, `ENGINEERING_RETROSPECTIVE.md` 1절 |
 | 미정 | 개발 DB 불변조건 읽기 전용 점검(승인 시). 빈 DB 001→011 재구성은 Phase 11-5-B에서 완료 | `phase11_3_integrity_remediation.md` 12~13절 |
 | 결정됨 | Java 레거시는 저장소에 포함하지 않음(2026-11-21). 기존 Java 저장소 태그가 이력의 근거 | 2·9절 |
 | 미정 | 실제 발송 도입 시 INT-I1(외부 I/O·트랜잭션 분리) | 아래 향후 검토 과제 |
 
 ### 향후 검토 과제 — 보호자 휴대전화 기반 SMS/LMS 발송 체계 (2026-11-20 추가)
 
-> **상태: 계획, 미구현.** 진행 중인 Phase 11(통합·보안·정합성 검증)과 별개인 후속 고도화 방향이다.
+> **상태: 계획, 미구현.** Phase 11(통합·보안·정합성 검증)과 별개인 후속 고도화 방향이다(작성 2026-11-20).
 > 발송 공급자, 비용, DB 변경 규모, 일정, Phase 번호는 정해지지 않았다.
 
 **배경 (확인된 사실)**

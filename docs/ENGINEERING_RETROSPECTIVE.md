@@ -320,4 +320,4 @@ Java 버전(v1.0~v1.2)의 보강 관리 기능은 FastAPI·React 웹 버전으�
 인증/RBAC, Phase 4 최종 계약 검증, 현재 DB integration 재실행과 CI/CD는 아직 완료되지
 않았다. 이 경계를 숨기지 않는 것이 다음 단계의 가장 중요한 출발점이다.
 
-> 위 요약은 2026-11-10 기준이다. 이후 인증/RBAC, PostgreSQL 통합 재실행, 동시성·보안 점검은 완료됐다. 실제 클라우드 배포는 2026-11-24에 완료했다(Vercel · Render · Neon). CI/CD는 아직 남아 있다([`DEVELOPMENT_HISTORY.md`](DEVELOPMENT_HISTORY.md#7-current-project-status) 7절).
+> 위 요약은 2026-11-10 기준이다. 이후 인증/RBAC, PostgreSQL 통합 재실행, 동시성·보안 점검은 완료됐다. 실제 클라우드 배포는 2026-11-24에 완료했다(Vercel · Render · Neon). CI는 v2.1(2026-11-30)에서 GitHub Actions로 구축했고, 2026-12-12에 `main` Ruleset으로 CI 통과를 병합 조건으로 만들었다. 남은 과제는 [`DEVELOPMENT_HISTORY.md`](DEVELOPMENT_HISTORY.md#7-current-project-status) 7절에 있다.
