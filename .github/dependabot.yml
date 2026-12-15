@@ -42,6 +42,11 @@ updates:
     groups:
       frontend-minor-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # Type definitions must follow the Node runtime used by CI (Node 24), not the latest major.
+      # Change this together with the node-version in .github/workflows/ci.yml.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # Actions are pinned by commit SHA with a version comment (CI-04); Dependabot updates both.
   - package-ecosystem: "github-actions"
