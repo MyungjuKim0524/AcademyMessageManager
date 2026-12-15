@@ -1,0 +1,64 @@
+# Dependabot version updates.
+#
+# Policy
+# - One run per week (Monday, Asia/Seoul) to keep the number of PRs small.
+# - Minor and patch updates are grouped into one PR per ecosystem. Major updates are NOT
+#   grouped: each one is its own PR so it can be read and tested on its own.
+# - Nothing is merged automatically. Every Dependabot PR must pass the required checks
+#   (Backend, Frontend, E2E; see docs/ci/main-ruleset.md) and be approved by the maintainer.
+#
+# Known limitation (backend)
+# - backend/pyproject.toml pins exact versions, and CI installs with
+#   `pip install -c backend/requirements/ci-constraints.txt -e ".[dev]"`. If Dependabot bumps
+#   only pyproject.toml, the two files disagree and the Backend job fails. That is the intended
+#   safe outcome: regenerate the constraints on Linux / Python 3.12
+#   (backend/requirements/compile-ci-constraints.sh, add --upgrade) in the same PR, then re-run CI.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      backend-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      frontend-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Type definitions must follow the Node runtime used by CI (Node 24), not the latest major.
+      # Change this together with the node-version in .github/workflows/ci.yml.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  # Actions are pinned by commit SHA with a version comment (CI-04); Dependabot updates both.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]

@@ -56,6 +56,7 @@
 
 - C 드라이브 공간이 부족하다. 캐시·임시 파일·백업·결과물은 D 드라이브에 둔다. 명령 전에 `. .\scripts\use-d-drive-dev-env.ps1`을 현재 세션에만 적용한다.
 - 정상 동작하는 `backend/.venv`와 `node_modules`는 다시 설치하지 않는다. 새 의존성은 사용자 승인 후에만 추가한다.
+- Dependabot PR(`.github/dependabot.yml`)은 자동 병합하지 않는다. CI 세 Job 통과와 사용자 승인 후에만 병합한다. 백엔드 PR은 `pyproject.toml`과 `backend/requirements/ci-constraints.txt`가 어긋나 실패할 수 있다(설정 파일 주석 참고).
 
 ## 6. 범위와 완료 기준
 
