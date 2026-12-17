@@ -1,10 +1,11 @@
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select, text
 
+from app.clock import business_today
 from app.db.models.tables import (
     AuthSession,
     Classroom,
@@ -100,13 +101,13 @@ def _seed(engine: Engine) -> None:
                 classroom_id=assigned.id,
                 staff_user_id=teacher.id,  # type: ignore[union-attr]
                 assignment_role="TEACHER",
-                valid_from=date.today(),
+                valid_from=business_today(),
                 ),
                 ClassroomStaffAssignment(
                     classroom_id=assigned.id,
                     staff_user_id=assistant.id,  # type: ignore[union-attr]
                     assignment_role="ASSISTANT",
-                    valid_from=date.today(),
+                    valid_from=business_today(),
                 ),
             ]
         )

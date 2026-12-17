@@ -1,11 +1,11 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, text
 
+from app.clock import business_today
 from app.db.models.tables import ClassroomStaffAssignment, StaffUser
 from app.db.session import create_db_engine, create_session_factory, get_engine, get_session_factory
 from app.main import app
@@ -238,7 +238,7 @@ def test_assignment_concurrency_listing_revocation_and_bola(engine: Engine) -> N
     payload = {
         "staff_user_id": teacher_id,
         "assignment_role": "TEACHER",
-        "valid_from": date.today().isoformat(),
+        "valid_from": business_today().isoformat(),
     }
 
     def assign() -> int:

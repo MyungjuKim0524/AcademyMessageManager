@@ -18,6 +18,10 @@ export default defineConfig({
   },
   use: {
     baseURL,
+    // The academy's staff use the app in Korean time, and the seed dates its data with the
+    // server's business day (Korea). A CI runner's browser is in UTC, one day behind between
+    // 00:00 and 09:00 in Korea, so the analytics period would miss the seeded lesson.
+    timezoneId: 'Asia/Seoul',
     // retries is 0, so 'on-first-retry' would never record; keep the trace of failed tests only.
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
