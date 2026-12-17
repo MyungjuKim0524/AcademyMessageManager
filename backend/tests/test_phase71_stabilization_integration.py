@@ -17,8 +17,10 @@ from test_phase7_academics_integration import (  # noqa: F401  (fixtures are use
     world,
 )
 
+from app.clock import business_today
+
 pytestmark = pytest.mark.postgres
-TODAY = date.today()
+TODAY = business_today()
 
 
 def _sql(engine: Engine, sql: str, **params):

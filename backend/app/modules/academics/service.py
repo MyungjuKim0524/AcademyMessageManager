@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.clock import business_today
 from app.db.models.tables import (
     Assessment,
     AssessmentResult,
@@ -205,7 +206,7 @@ class AcademicsService:
 
     def create_lesson(self, classroom_id: int, data: LessonCreate) -> Lesson:
         self._require_classroom(classroom_id, LESSON_WRITERS)
-        if data.status == "COMPLETED" and data.lesson_date > date.today():
+        if data.status == "COMPLETED" and data.lesson_date > business_today():
             _fail(400, "INVALID_LESSON_STATUS", "미래 수업은 완료 처리할 수 없습니다.")
         lesson = Lesson(classroom_id=classroom_id, **data.model_dump())
         self.db.add(lesson)
@@ -228,7 +229,7 @@ class AcademicsService:
         unchanged. Editing topic / date and cancelling stay with lesson writers.
         """
         self._require_classroom(classroom_id, ATTENDANCE_WRITERS)
-        today = date.today()
+        today = business_today()
 
         def existing() -> Lesson | None:
             return self.db.scalar(
@@ -298,7 +299,7 @@ class AcademicsService:
                 "출결이나 평가가 연결된 수업은 날짜·회차를 바꾸거나 취소할 수 없습니다.",
             )
         new_date = changes.get("lesson_date", lesson.lesson_date)
-        if changes.get("status", lesson.status) == "COMPLETED" and new_date > date.today():
+        if changes.get("status", lesson.status) == "COMPLETED" and new_date > business_today():
             self._abort(400, "INVALID_LESSON_STATUS", "미래 수업은 완료 처리할 수 없습니다.")
         before = self._redact({name: getattr(lesson, name) for name in changes})
         before["version"] = lesson.version
@@ -326,7 +327,7 @@ class AcademicsService:
         lesson = self._lesson(lesson_id, ATTENDANCE_WRITERS, lock="share")
         if lesson.status == "CANCELLED":
             self._abort(409, "LESSON_CANCELLED", "취소된 수업에는 출결을 기록할 수 없습니다.")
-        if lesson.lesson_date > date.today():
+        if lesson.lesson_date > business_today():
             self._abort(400, "LESSON_IN_FUTURE", "아직 진행되지 않은 수업입니다.")
         ids = {item.enrollment_id for item in data.items}
         eligibility = self.repo.enrollments_in_classroom(
@@ -524,7 +525,7 @@ class AcademicsService:
     def save_grades(self, assessment_id: int, data: GradeBulk) -> int:
         # FOR SHARE: a concurrent max_score / date change waits for this batch.
         assessment = self._assessment(assessment_id, GRADE_WRITERS, lock="share")
-        if assessment.assessment_date > date.today():
+        if assessment.assessment_date > business_today():
             self._abort(400, "ASSESSMENT_IN_FUTURE", "아직 시행되지 않은 평가입니다.")
         ids = {item.enrollment_id for item in data.items}
         eligibility = self.repo.enrollments_in_classroom(
@@ -625,7 +626,7 @@ class AcademicsService:
 
     def create_pause(self, classroom_id: int, enrollment_id: int, data: PauseCreate):
         enrollment = self._locked_enrollment(classroom_id, enrollment_id)
-        today = date.today()
+        today = business_today()
         if enrollment.status == "WITHDRAWN":
             self._abort(409, "ENROLLMENT_WITHDRAWN", "퇴원한 수강에는 휴원을 기록할 수 없습니다.")
         if data.paused_from > today or (data.resumed_on is not None and data.resumed_on > today):
@@ -674,7 +675,7 @@ class AcademicsService:
             self._abort(409, "PAUSE_NOT_OPEN", "진행 중인 휴원이 아닙니다.")
         if data.resumed_on <= pause.paused_from:
             self._abort(400, "INVALID_PAUSE_DATES", "복귀일은 휴원 시작일 다음 날 이후여야 합니다.")
-        if data.resumed_on > date.today():
+        if data.resumed_on > business_today():
             self._abort(400, "PAUSE_IN_FUTURE", "오늘 이후 날짜로는 복귀를 기록할 수 없습니다.")
         status_before = enrollment.status
         pause.resumed_on = data.resumed_on
@@ -833,7 +834,7 @@ class AcademicsService:
             self._abort(403, "FORBIDDEN", "요청한 작업을 수행할 권한이 없습니다.")
         if lesson.status == "CANCELLED":
             self._abort(409, "LESSON_CANCELLED", "취소된 수업에는 기록할 수 없습니다.")
-        if lesson.lesson_date > date.today():
+        if lesson.lesson_date > business_today():
             self._abort(400, "LESSON_IN_FUTURE", "아직 진행되지 않은 수업입니다.")
         eligibility = self.repo.enrollments_in_classroom(
             lesson.classroom_id, {enrollment_id}, lesson.lesson_date

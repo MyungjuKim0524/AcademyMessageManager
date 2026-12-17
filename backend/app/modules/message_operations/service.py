@@ -15,6 +15,7 @@ Each obligation has exactly one processing status, derived from its most advance
 
 from datetime import date, timedelta
 
+from app.clock import business_today
 from app.db.models.tables import Classroom, Lesson
 from app.errors import CompatibilityError
 from app.modules.auth.dependencies import Principal
@@ -114,7 +115,7 @@ class OperationsService:
     # ----------------------------------------------------------- obligations
     def items(self, classrooms: list[Classroom], date_from: date, date_to: date) -> list[dict]:
         """Every obligation and exemption in the period (future lessons are never due)."""
-        today = date.today()
+        today = business_today()
         last_day = min(date_to, today)
         if date_from > last_day:
             return []
@@ -262,7 +263,7 @@ class OperationsService:
         """Dashboard '성적 안내 할 일' (2026-11-20): one row per class lesson that still has
         unfinished notices, whatever the date (within the 3-month query limit), most urgent first:
         a failed send, then confirmed-but-unsent, then waiting for review, then no message yet."""
-        today = date.today()
+        today = business_today()
         date_from = today - timedelta(days=MAX_PERIOD_DAYS - 1)
         classrooms = self.repo.visible_classrooms(self.principal.user_id, self.principal.role)
         groups: dict[tuple[int, int], dict] = {}

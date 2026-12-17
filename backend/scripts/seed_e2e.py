@@ -8,7 +8,7 @@ and writes a synthetic Excel workbook for upload E2E tests.
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
@@ -24,6 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.clock import business_today  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.db.models.tables import NotificationTemplate, StaffUser  # noqa: E402
 from app.db.safety import UnsafeDatabaseError, require_database_url  # noqa: E402
@@ -131,7 +132,7 @@ def main() -> int:
             ClassroomCreate(name="고1 토10", class_type="REGULAR"), principal, request_id
         )
 
-        today = date.today()
+        today = business_today()
         yesterday = today - timedelta(days=1)
         for classroom, teacher in ((class_a, teacher1), (class_b, teacher2)):
             ops.assign(

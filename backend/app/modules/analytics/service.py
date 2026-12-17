@@ -15,6 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy.orm import Session
 
+from app.clock import business_today
 from app.errors import CompatibilityError
 from app.modules.academics.repository import AcademicsRepository
 from app.modules.auth.dependencies import Principal
@@ -109,7 +110,7 @@ class AnalyticsService:
     def attendance(self, classroom_id: int, date_from: date, date_to: date) -> dict:
         self._require_classroom(classroom_id)
         self._period(date_from, date_to)
-        today = date.today()
+        today = business_today()
         until = min(date_to, today)  # attendance cannot be taken for future lessons
         students = [
             {
@@ -145,7 +146,7 @@ class AnalyticsService:
         self._require_classroom(classroom_id)
         self._period(date_from, date_to)
         enrollment = self._student(classroom_id, student_id)
-        today = date.today()
+        today = business_today()
         until = min(date_to, today)
         rows = self.repo.attendance_history(classroom_id, enrollment.id, date_from, until, today)
         counts = {key: 0 for key in COUNT_KEYS}
@@ -216,7 +217,7 @@ class AnalyticsService:
     def grades(self, classroom_id: int, date_from: date, date_to: date) -> dict:
         self._require_classroom(classroom_id)
         self._period(date_from, date_to)
-        today = date.today()
+        today = business_today()
         return {
             "classroom_id": classroom_id,
             "date_from": date_from,
@@ -233,7 +234,7 @@ class AnalyticsService:
             _fail(404, "ASSESSMENT_NOT_FOUND", "평가를 찾을 수 없습니다.")
         classroom_id = found.classroom_id
         self._require_classroom(classroom_id)
-        today = date.today()
+        today = business_today()
         stats = self.repo.grade_stats(classroom_id, date.min, date.max, assessment_id)[0]
         rows = self.repo.grade_rows(classroom_id, assessment_id=assessment_id)
         return {
@@ -259,7 +260,7 @@ class AnalyticsService:
         self._require_classroom(classroom_id)
         self._period(date_from, date_to)
         enrollment = self._student(classroom_id, student_id)
-        today = date.today()
+        today = business_today()
         rows = self.repo.grade_rows(
             classroom_id, enrollment_id=enrollment.id, date_from=date_from, date_to=date_to
         )
@@ -385,7 +386,7 @@ class AnalyticsService:
     def watchlist(self, classroom_id: int) -> dict:
         """관심 필요 학생: students whose last 4 weeks meet a rule, each with the reasons."""
         self._require_classroom(classroom_id)
-        start, until, reasons = self._signals(classroom_id, date.today())
+        start, until, reasons = self._signals(classroom_id, business_today())
         students = [
             {
                 "enrollment_id": row.id,
@@ -443,7 +444,7 @@ class AnalyticsService:
                     else None,
                 }
             )
-        _, _, reasons = self._signals(classroom_id, date.today())
+        _, _, reasons = self._signals(classroom_id, business_today())
         return {
             "classroom_id": classroom_id,
             "student_id": grades["student_id"],

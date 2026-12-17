@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, text
 
+from app.clock import business_today
 from app.db.models.tables import (
     AssessmentResult,
     AuditLog,
@@ -26,7 +27,7 @@ from app.modules.auth.service import hash_password, login_rate_limiter
 pytestmark = pytest.mark.postgres
 PASSWORD = "correct horse battery staple"
 PAST = "2026-11-03"
-FUTURE = (date.today() + timedelta(days=7)).isoformat()
+FUTURE = (business_today() + timedelta(days=7)).isoformat()
 
 
 @pytest.fixture(scope="module")
