@@ -56,6 +56,17 @@ jobs:
         working-directory: backend
         run: ruff check .
 
+      # docs/api/openapi.json, docs/api/README.md and docs/database/ERD.md are generated from code.
+      # A route, model or dependency change (including a FastAPI bump) that is not followed by
+      # regeneration fails here. Fix: run both scripts without --check and commit the result.
+      - name: Generated API and ERD docs are up to date
+        working-directory: backend
+        run: |
+          status=0
+          python scripts/generate_openapi.py --check || status=1
+          python scripts/generate_erd.py --check || status=1
+          exit "$status"
+
       - name: Backend unit tests (no DB)
         id: unit
         working-directory: backend
