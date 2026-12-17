@@ -49,7 +49,7 @@
 
 - 개발 DB(`55431`)에서는 파괴적 테스트를 하지 않는다. `TRUNCATE`하는 통합 테스트와 E2E 시드는 격리 테스트 DB(`55432`)나 일회용 컨테이너에서만 돌린다.
 - 스키마는 Alembic Migration으로만 바꾼다. 개발 DB에 Migration을 적용하기 전에 백업한다. 운영 DB(Neon)는 건드리지 않는다.
-- Migration을 바꾸면 ERD를, API를 바꾸면 OpenAPI를 다시 만들고 `--check`로 확인한다(개발 가이드 5절).
+- Migration을 바꾸면 ERD를, API를 바꾸면 OpenAPI를 다시 만들고 `--check`로 확인한다(개발 가이드 5절). CI `Backend` job도 같은 검사를 하므로, 다시 만들지 않으면 병합할 수 없다.
 - Docker 컨테이너·볼륨은 옮기거나 지우거나 초기화하지 않는다. 멈출 때는 `stop`만 쓴다.
 
 ## 5. 로컬 환경 (Windows)

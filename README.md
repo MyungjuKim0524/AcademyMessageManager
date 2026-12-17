@@ -101,10 +101,11 @@ FastAPI ── 미들웨어: Origin 허용 목록, 본문 크기 제한, 보안 
 PostgreSQL 17 (FK·CHECK·UNIQUE·EXCLUDE 제약, Alembic Migration 001~011)
 ```
 
+- 구조: FastAPI 앱 하나와 PostgreSQL 하나로 이루어진 **모듈형 모놀리스**입니다. 마이크로서비스(MSA)와 Kafka는 쓰지 않습니다. 출결·성적 저장과 메시지 발송 검사를 한 DB 트랜잭션과 행 잠금으로 묶어 정합성을 지키기 때문입니다([ADR 0002 모듈형 모놀리스](docs/decisions/0002-modular-monolith.md), [이벤트 설계 보류](docs/archive/phases/phase6-event-architecture-design.md))
 - 백엔드 모듈: `auth`, `learningops`, `academics`, `lesson_upload`, `notifications`, `message_operations`, `analytics`
 - 동시성: 행 잠금과 버전 검사, 멱등 키, 메시지당 발송 성공 1회 제약, 엑셀 확정의 반별 잠금
 - 데이터베이스 구조: [ERD](docs/database/ERD.md)(테이블 20개, 코드에서 자동 생성)
-- API 명세: [API 요약](docs/api/README.md)(엔드포인트 82개, 권한·CSRF 표시) · [openapi.json](docs/api/openapi.json)(코드에서 자동 생성)
+- API 명세: [API 요약](docs/api/README.md)(엔드포인트 82개, 권한·CSRF 표시) · [openapi.json](docs/api/openapi.json)(코드에서 자동 생성, ERD와 함께 CI가 최신 여부를 검사)
 
 ## 기술 스택
 
@@ -168,7 +169,7 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 | 프론트엔드 Vitest | 16개 파일 · 123개 실행 · 통과 (PR #23에서 분석 화면 버튼 테스트 2개 추가) | 2026-12-17 |
 | Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 | 2026-12-17 |
 
-- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `38c335d`의 CI, 2026-12-17, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
+- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `9b8b679`의 CI, 2026-12-17, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
 
 ### E2E 실행 절차 (격리 테스트 DB 전용)
@@ -197,7 +198,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 |---|---|
 | 설치·실행·테스트 | [개발 가이드](docs/DEVELOPMENT_GUIDE.md) · [backend/README](backend/README.md) · [frontend/README](frontend/README.md) |
 | 버전별 변경 이력 | [Development History](docs/DEVELOPMENT_HISTORY.md) |
-| 기술적 의사결정 근거 | [Engineering Retrospective](docs/ENGINEERING_RETROSPECTIVE.md) · [ADR 0001 로컬 세션 인증](docs/decisions/0001-local-session-authentication.md) |
+| 기술적 의사결정 근거 | [Engineering Retrospective](docs/ENGINEERING_RETROSPECTIVE.md) · [ADR 0001 로컬 세션 인증](docs/decisions/0001-local-session-authentication.md) · [ADR 0002 모듈형 모놀리스(MSA 미도입)](docs/decisions/0002-modular-monolith.md) |
 | 데이터베이스 구조 | [ERD](docs/database/ERD.md)(현재, 자동 생성) · [Oracle → PostgreSQL 전환](docs/database/oracle-to-postgresql-migration.md) · 이전 ERD(v1.2·v1.3, `docs/database/`) |
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |
