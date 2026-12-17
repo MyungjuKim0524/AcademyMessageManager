@@ -59,7 +59,7 @@ React 메뉴(`frontend/src/layout/AppLayout.tsx`):
 ### 기술 스택
 
 - Legacy(Java, 이 저장소 미포함): Java 17, Swing, Maven, JDBC(Oracle `ojdbc11` → v1.2에서 PostgreSQL 드라이버 추가), Apache POI, Jakarta Mail
-- Web frontend: React 19, TypeScript 7, Vite 8, Ant Design 6, TanStack React Query 5, Axios 1.20, React Router 8, oxlint
+- Web frontend: React 19, TypeScript 7, Vite 8, Ant Design 6, TanStack React Query 5, Axios 1.22, React Router 8, oxlint
 - Backend: Python 3.12+, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, Psycopg 3.3, Alembic 1.20, Uvicorn 0.56, argon2-cffi(Argon2), openpyxl + defusedxml(엑셀)
 - Database: PostgreSQL 17.6
 - Quality: pytest 9, HTTPX, Ruff, Vitest 5, Testing Library, Playwright, JUnit 5(레거시), Dependabot(주 1회 의존성 업데이트 PR·보안 업데이트), pip-audit·npm audit(수동 실행)
@@ -271,6 +271,8 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - 의존성 갱신: react-router 8.5.1(보안 알림 2건 해결, PR #10), 프론트·백엔드 minor·patch 묶음(PR #12·#15), TypeScript 7(PR #14), antd 6.7.4(PR #17), jsdom 31·jest-dom 8(PR #19·#18). jsdom 31은 Node 24.15 이상이 필요해 로컬 Node를 24.22로 올린 뒤, 두 PR을 합친 상태로 Windows에서 설치·빌드·전체 Vitest를 확인하고 병합했다.
   - README 첫 화면에 한눈에 보기 표를 추가했다(PR #20).
   - 남은 항목 "매월 1일 날짜 경계"는 분석 화면 기본 기간이 최근 28일이라 해당 없음으로 정리했다(PR #21). 타이밍에 따라 실패하던 Vitest 1건(`MessageOperationsPage`)은 단언을 `waitFor`로 기다리게 고쳤다(PR #22).
+  - 분석 화면의 `수업 목록 확인`·`평가 관리로 이동` 버튼에 Vitest 클릭 테스트 2개를 추가해 Vitest가 121 → 123개가 됐다(PR #23). 화면 코드는 바꾸지 않았다. 문서는 PR #24에서 이 시점에 맞춰 정리했다.
+  - 로컬 `.venv`가 Dependabot 갱신 전 버전이어서 `openapi.json`이 고정 버전(FastAPI 0.168)의 생성 결과와 달랐다. 다시 생성하고, CI `Backend` job에 OpenAPI·ERD `--check` 단계를 추가해 생성 문서가 코드와 어긋나면 병합되지 않게 했다.
 
 ## 4. Database Architecture
 
@@ -376,6 +378,9 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | Playwright E2E | 5/5 PASS | 2026-11-30 (로컬 격리 DB 2회, PR #6 CI `e2e` job) |
 | `main` CI(`17b263d`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 121 PASS · 5/5 PASS | 2026-12-17 (의존성 갱신·PR #22 병합 후) |
 | CI `Frontend`: `vitest run` | 16 파일 · 123 PASS | 2026-12-17 (PR #23, 분석 화면 버튼 테스트 2개 추가. 로컬 전체 실행도 123 PASS) |
+| `main` CI(`38c335d`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS | 2026-12-17 (PR #23 병합 후, Backend·Frontend·E2E 3개 job 성공) |
+| 로컬 재실행(문서 정합성 점검) | Ruff 통과 · `pytest -m "not postgres"` 194 PASS(샘플 엑셀이 있어 skip 없음) · `-m postgres` 141개 수집(실행하지 않음) · Vitest 16 파일 123 PASS(약 7.6분) · ERD `--check` 통과 | 2026-12-17 |
+| 로컬 `.venv`를 `pyproject.toml` 고정 버전으로 맞춘 뒤 재실행 | 12-15 Dependabot 갱신(PR #15) 뒤 로컬 `.venv`가 이전 버전(FastAPI 0.162 등)이었다. `pip install -e ".[dev]"` 후 Ruff 통과 · DB 없는 pytest 194 PASS. FastAPI 0.168은 파일 업로드 필드에 `"format": "binary"`를 추가하므로 `openapi.json`을 다시 생성했다(3곳, API 동작 변화 없음). OpenAPI·ERD `--check`는 CI에서 실행하지 않아 이 차이가 드러나지 않았다. 그래서 CI `Backend` job에 두 검사를 추가했다 | 2026-12-17 |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
@@ -399,7 +404,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 개발 DB를 head(011)로 갱신(2026-11-21, 백업 후)
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
-- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신(2026-12-13~17, PR #9~#22)
+- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강(2026-12-13~17, PR #9~#24)
 
 ### 부분 완료 또는 검증 필요
 
@@ -517,7 +522,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
 - 재현하지 않은 문제는 **(추정)**, 근거 문서가 없는 결정 이유는 **(기록 없음)**으로 표시한다.
   - FastAPI 선택 이유와 보강 관리 누락 원인은 2026-11-21 개발자 회고(`docs/ENGINEERING_RETROSPECTIVE.md` 1·9절)로 채웠다. 현재 "(기록 없음)" 항목은 없다.
 - Java 경로는 기존 저장소 태그 기준이다.
-- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-17 `main` CI 기준으로는 193(+1 skip)·141·121이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
+- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-17 `main` CI 기준으로는 193(+1 skip)·141·123이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
 
 ### 9.0 구현 대응표
 
@@ -714,7 +719,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
   | **141** | 백엔드 PostgreSQL 통합 테스트(`pytest -m postgres`, 격리 테스트 DB) 141개 실행, 141 PASS / 0 FAIL / 0 SKIP | 2026-11-21, 11-4-B 최종 백엔드 변경 뒤 전체 회귀. 이후 앱 코드 변경은 404 응답 처리(2026-11-25, DB와 무관한 라우팅 오류 처리기)뿐이고 PostgreSQL 테스트는 재실행하지 않았다. 개수 141은 2026-11-25에도 같다 |
   | **121** | 프론트엔드 Vitest 테스트 121개(16개 파일) 실행, 121 PASS | 2026-11-25, 6절 표 참고 |
 
-  - 위 표는 2026-11-25 기준이다. 2026-12-17 `main` CI 결과는 6절 표에 있다(백엔드 단위 193 + 1 skip, PostgreSQL 통합 141, Vitest 121).
+  - 위 표는 2026-11-25 기준이다. 2026-12-17 `main` CI 결과는 6절 표에 있다(백엔드 단위 193 + 1 skip, PostgreSQL 통합 141, Vitest 123).
   - pytest 수치는 **테스트 항목** 기준이다. 테스트 함수 229개 중 `@pytest.mark.parametrize`(18곳)로 펼쳐진 경우를 각각 1개로 센다. 백엔드 합계는 307개(= 166 + 141)다(2026-11-25 기준).
   - 그래서 Java의 `@Test` 개수와 셈의 단위가 같지 않다. 버전 간 숫자를 직접 비교해 "몇 배 늘었다"고 말하지 않는다.
 - **Trade-off**:

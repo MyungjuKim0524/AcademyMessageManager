@@ -123,11 +123,11 @@ docker stop academy-learningops-postgres-test
 
 | Job | 내용 |
 |---|---|
-| Backend | Ruff → DB 없는 pytest → 빈 DB에 Alembic 마이그레이션 → PostgreSQL 통합 테스트(일회용 PostgreSQL 17.6 서비스) |
+| Backend | Ruff → OpenAPI·ERD 최신 여부(`--check`) → DB 없는 pytest → 빈 DB에 Alembic 마이그레이션 → PostgreSQL 통합 테스트(일회용 PostgreSQL 17.6 서비스) |
 | Frontend | oxlint → Vitest → 프로덕션 빌드 |
 | E2E | 일회용 PostgreSQL 17.6 → 시드 → FastAPI·Vite 기동(30초 내 미준비 시 실패) → Playwright 5건 |
 
-- 전체 Vitest는 수 분(약 5~10분, 2026-12-17 로컬 실측 약 5분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
+- 전체 Vitest는 수 분(약 5~10분, 2026-12-17 로컬 실측 약 5~8분, CI는 약 1분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
 - 커버리지는 측정하지 않는다(도구 미설치). 테스트 수치의 의미는 `docs/DEVELOPMENT_HISTORY.md` 9.8절을 본다.
 
 ## 5. 스키마 변경
@@ -147,6 +147,7 @@ docker stop academy-learningops-postgres-test
   .\.venv\Scripts\python.exe scripts\generate_openapi.py           # docs/api/openapi.json·README.md 갱신
   .\.venv\Scripts\python.exe scripts\generate_openapi.py --check   # 최신이 아니면 exit 1
   ```
+- CI `Backend` job도 두 `--check`를 실행한다. 의존성 갱신(예: FastAPI 버전 변경)만으로 생성 결과가 바뀔 수 있으므로, 로컬 `.venv`를 `pyproject.toml` 고정 버전과 맞춘 상태에서 다시 생성한다.
 - 첫 Migration `001`은 저장소 루트의 `sql/schema_postgresql.sql`을 읽는다. `007`은 `btree_gist` 확장을 만든다. 운영 DB 적용 시 주의점은 [배포 가이드](deployment/phase11_5_security_deployment_guide.md) 4절에 있다.
 
 ## 6. 개발 비용·외부 연동 정책
