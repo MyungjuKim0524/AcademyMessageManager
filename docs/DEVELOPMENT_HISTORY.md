@@ -383,6 +383,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | 로컬 재실행(문서 정합성 점검) | Ruff 통과 · `pytest -m "not postgres"` 194 PASS(샘플 엑셀이 있어 skip 없음) · `-m postgres` 141개 수집(실행하지 않음) · Vitest 16 파일 123 PASS(약 7.6분) · ERD `--check` 통과 | 2026-12-17 |
 | 로컬 `.venv`를 `pyproject.toml` 고정 버전으로 맞춘 뒤 재실행 | 12-15 Dependabot 갱신(PR #15) 뒤 로컬 `.venv`가 이전 버전(FastAPI 0.162 등)이었다. `pip install -e ".[dev]"` 후 Ruff 통과 · DB 없는 pytest 194 PASS. FastAPI 0.168은 파일 업로드 필드에 `"format": "binary"`를 추가하므로 `openapi.json`을 다시 생성했다(3곳, API 동작 변화 없음). OpenAPI·ERD `--check`는 CI에서 실행하지 않아 이 차이가 드러나지 않았다. 그래서 CI `Backend` job에 두 검사를 추가했다 | 2026-12-17 |
 | `main` CI(`9b8b679`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 새 `--check` 단계(OpenAPI·ERD)도 통과 | 2026-12-17 (PR #25 병합 후, 3개 job 성공) |
+| `main` CI(`c71dd3c`): 같은 4개 검사 | 193 PASS + 1 SKIP · **140 PASS + 1 FAIL** · 16 파일 123 PASS · 5/5 PASS | 2026-12-17 15:04 UTC(한국 12-18 00:04). PR #26(문서만 변경) 병합 후. 실패는 날짜 경계 때문이며 코드 변경과 무관(아래 7절 "날짜 기준") |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
@@ -406,10 +407,11 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 개발 DB를 head(011)로 갱신(2026-11-21, 백업 후)
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
-- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사(2026-12-13~17, PR #9~#25)
+- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사, ADR 0002, 병합 후 브랜치 자동 삭제 설정(2026-12-13~18, PR #9~#26)
 
 ### 부분 완료 또는 검증 필요
 
+- **날짜 기준(2026-12-17 확인, 미해결)**: DB 트리거(Migration 007의 `BUSINESS_TODAY`)는 `Asia/Seoul` 날짜로 "오늘"을 정한다. 앱 코드(`auth`·`learningops`·`academics`·`lesson_upload`·`message_operations`·`analytics`, 21곳)는 서버의 로컬 날짜 `date.today()`를 쓰고, 시간대를 정하는 설정(`TZ` 등)은 코드·문서 어디에도 없다. 서버가 UTC이면 한국 시간 00~09시에 둘이 하루 어긋난다. 결과로, 그 시간대에 실행한 CI에서 `test_status_changes_outside_the_api_leave_dated_pauses` 1건이 실패했다(`main` `c71dd3c`, DB는 12-18, 테스트가 기대한 `date.today()`는 12-17). 이 테스트는 한국 시간대 PC에서는 통과하므로 로컬에서는 드러나지 않았다. 배포 서버(Render)의 시간대와 실제 화면 영향은 확인하지 않았다. 해결은 업무 시간대를 한 곳에서 정하는 설계 결정이 필요해 이번 문서 정리에 포함하지 않았다.
 - 배포 후 점검 중 미확인: 로그인 제한 구성 A′의 진단 엔드포인트 실측(R3, 환경변수로만 확인), 무료 플랜 유휴 정지 측정(R6). R5는 가상 데이터 전용이라 생략(`docs/reviews/phase11_4_release_readiness.md` 12절).
 - Java 레거시: 이 저장소에 포함하지 않는다. Migration 010(`import_*` 삭제) 이후 Java 테스트를 다시 실행한 기록은 없다.
 - 빈 PostgreSQL 17 일회용 DB에서 001→011 전체 재구성 검증 완료(2026-11-23, Phase 11-5-B). `011_staff_deleted_status` head, `btree_gist`, FK·UNIQUE·CHECK·Trigger와 Seed 멱등성·부분 복구를 확인했다.

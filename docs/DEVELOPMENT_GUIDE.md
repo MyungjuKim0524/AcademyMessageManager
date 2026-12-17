@@ -129,6 +129,7 @@ docker stop academy-learningops-postgres-test
 
 - 전체 Vitest는 수 분(약 5~10분, 2026-12-17 로컬 실측 약 5~8분, CI는 약 1분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
 - 커버리지는 측정하지 않는다(도구 미설치). 테스트 수치의 의미는 `docs/DEVELOPMENT_HISTORY.md` 9.8절을 본다.
+- GitHub 저장소 설정 "병합 후 브랜치 자동 삭제"(`delete_branch_on_merge`)를 켰다(2026-12-18). PR을 병합하면 원격 브랜치는 지워지지만 로컬 브랜치는 남으므로, 병합 뒤에 `git fetch --prune`과 `git branch -d <브랜치>`로 정리한다.
 
 ## 5. 스키마 변경
 
