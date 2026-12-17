@@ -1,11 +1,11 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select, text
 
+from app.clock import business_today
 from app.db.models.tables import Enrollment, StaffUser
 from app.db.session import create_db_engine, create_session_factory, get_engine, get_session_factory
 from app.main import app
@@ -133,7 +133,7 @@ def test_admin_flow_scope_privacy_csrf_and_concurrent_duplicate(engine: Engine) 
         {
             "staff_user_id": teacher_id,
             "assignment_role": "TEACHER",
-            "valid_from": date.today().isoformat(),
+            "valid_from": business_today().isoformat(),
         },
     )
     assert assignment.status_code == 201
@@ -144,14 +144,14 @@ def test_admin_flow_scope_privacy_csrf_and_concurrent_duplicate(engine: Engine) 
             {
                 "staff_user_id": inactive_id,
                 "assignment_role": "TEACHER",
-                "valid_from": date.today().isoformat(),
+                "valid_from": business_today().isoformat(),
             },
         ).status_code
         == 400
     )
 
     path = f"/api/classrooms/{classroom_id}/enrollments"
-    payload = {"student_id": student_id, "enrolled_at": date.today().isoformat()}
+    payload = {"student_id": student_id, "enrolled_at": business_today().isoformat()}
     csrf = admin.cookies.get("academy_csrf")
     cookies = dict(admin.cookies)
 
@@ -242,7 +242,7 @@ def test_admin_lists_all_students_with_classes_and_search(engine: Engine) -> Non
         created = _post(admin, "/api/students", {"name": name, "parent_email": email})
         assert created.status_code == 201
         ids[name] = created.json()["id"]
-    today = date.today().isoformat()
+    today = business_today().isoformat()
     for room in (room_a, room_b):
         assert (
             _post(
@@ -293,7 +293,7 @@ def test_admin_manages_classes_and_registers_a_student_with_a_class(engine: Engi
     admin, teacher = _login("admin@example.invalid"), _login("teacher@example.invalid")
     used = _post(admin, "/api/classrooms", {"name": "중3 토10", "class_type": "REGULAR"}).json()
     typo = _post(admin, "/api/classrooms", {"name": "002 토2", "class_type": "EXAM_PREP"}).json()
-    today = date.today().isoformat()
+    today = business_today().isoformat()
 
     # Register + enrol at once; a failing enrolment saves nothing.
     created = _post(

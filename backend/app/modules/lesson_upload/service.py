@@ -29,6 +29,7 @@ from sqlalchemy import BigInteger, and_, cast, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.clock import business_today
 from app.db.models.tables import (
     Assessment,
     AssessmentResult,
@@ -188,7 +189,7 @@ class LessonUploadService:
         Returns (every parsed block, views of the chosen sheets, blocking issues of those sheets).
         An error in a sheet that was not chosen never blocks the upload.
         """
-        if day > date.today():
+        if day > business_today():
             raise CompatibilityError(400, "LESSON_IN_FUTURE", "수업일은 오늘 이후일 수 없습니다.")
         parsed = parse_workbook(content)
         views, blocking = self._match(parsed, day, sheets)

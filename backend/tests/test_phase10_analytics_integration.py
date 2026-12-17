@@ -11,12 +11,13 @@ import pytest
 from sqlalchemy import Engine, text
 from test_phase7_academics_integration import engine, login, world  # noqa: F401
 
+from app.clock import business_today
 from app.db.models.tables import Enrollment, EnrollmentPause, Student
 from app.db.session import create_session_factory
 
 pytestmark = pytest.mark.postgres
-FUTURE = (date.today() + timedelta(days=5)).isoformat()
-WIDE = {"date_from": "2026-10-01", "date_to": (date.today() + timedelta(days=30)).isoformat()}
+FUTURE = (business_today() + timedelta(days=5)).isoformat()
+WIDE = {"date_from": "2026-10-01", "date_to": (business_today() + timedelta(days=30)).isoformat()}
 
 
 def _sql(engine: Engine, sql: str, **params):
@@ -147,7 +148,7 @@ def test_class_attendance_counts_match_hand_calculation(data: dict) -> None:
     assert s["recorded"] == s["present"] + s["late"] + s["absent"] + s["excused"]
     # L1 L2 L3 L6 L8 held; L5 not held; L4 cancelled and L7 (future) are neither.
     assert (body["held_lessons"], body["not_held_lessons"]) == (5, 1)
-    assert body["counted_until"] == date.today().isoformat()
+    assert body["counted_until"] == business_today().isoformat()
 
 
 def test_student_attendance_rows_cover_period_rules(data: dict) -> None:
@@ -364,7 +365,7 @@ def test_watchlist_flags_students_by_rule_with_reasons_and_report_compares_with_
           → 결석 1 + 미응시 2 = 3 (ABSENCE)
       s4: only 2 scored 문법 sessions, far below → too few scores to judge (no flag)
     """
-    a, today = world["A"], date.today()
+    a, today = world["A"], business_today()
     extra = {}
     with create_session_factory(engine).begin() as session:
         for name in ("s3", "s4"):

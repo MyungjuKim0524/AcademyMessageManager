@@ -1,13 +1,14 @@
 import hmac
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
+from app.clock import business_today
 from app.config import get_settings
 from app.db.models.tables import (
     AuthSession,
@@ -142,7 +143,7 @@ def require_classroom_access(
 ) -> None:
     if principal.role == "ADMIN":
         return
-    today = date.today()
+    today = business_today()
     allowed = db.scalar(
         select(Classroom.id)
         .join(

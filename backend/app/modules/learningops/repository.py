@@ -1,8 +1,8 @@
-from datetime import date
 
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.clock import business_today
 from app.db.models.tables import (
     AuditLog,
     Classroom,
@@ -118,7 +118,7 @@ class LearningOpsRepository:
     def classrooms_for_principal(self, user_id: int, role: str, limit: int, offset: int):
         query = select(Classroom).where(Classroom.is_active.is_(True))
         if role != "ADMIN":
-            today = date.today()
+            today = business_today()
             query = query.join(
                 ClassroomStaffAssignment,
                 and_(
@@ -137,7 +137,7 @@ class LearningOpsRepository:
     def can_access_classroom(self, classroom_id: int, user_id: int, role: str) -> bool:
         if role == "ADMIN":
             return True
-        today = date.today()
+        today = business_today()
         return (
             self.db.scalar(
                 select(ClassroomStaffAssignment.id).where(

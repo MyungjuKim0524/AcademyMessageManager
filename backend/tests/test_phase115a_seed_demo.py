@@ -5,11 +5,11 @@ fictional plan satisfies the application's own request schemas and business rule
 seed against a database is a separate, user-approved step."""
 
 import importlib.util
-from datetime import date
 from pathlib import Path
 
 import pytest
 
+from app.clock import business_today
 from app.db.safety import UnsafeDatabaseError
 from app.modules.academics.schemas import (
     AssessmentCreate,
@@ -187,7 +187,7 @@ def test_plan_passes_the_application_request_schemas():
 def test_plan_respects_business_rules():
     # Lessons are COMPLETED and attendance is recorded, so every date must be in the past;
     # enrolments and assignments start before the first lesson.
-    assert max(seed.LESSON_DATES) <= date.today()
+    assert max(seed.LESSON_DATES) <= business_today()
     assert seed.ENROLLED_AT <= min(seed.LESSON_DATES)
     assert len(set(seed.LESSON_DATES)) == len(seed.LESSON_DATES)
     staff = {s.key: s for s in seed.STAFF}

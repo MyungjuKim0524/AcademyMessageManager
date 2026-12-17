@@ -1,7 +1,6 @@
 # ruff: noqa: F811  -- pytest fixtures imported from the Phase 7 suite are injected by name
 """Phase 8.1: class progress grid (학습 현황) and single-cell record correction."""
 
-from datetime import date
 
 import pytest
 from sqlalchemy import Engine
@@ -15,6 +14,8 @@ from test_phase7_academics_integration import (  # noqa: F401  (fixtures are use
     send,
     world,
 )
+
+from app.clock import business_today
 
 pytestmark = pytest.mark.postgres
 PERIOD = {"date_from": "2026-11-01", "date_to": "2026-11-12"}
@@ -89,7 +90,7 @@ def test_assistant_starts_todays_lesson_idempotently_and_records_attendance(
     assert first.status_code == 200, first.text
     lesson = first.json()["lesson"]
     assert first.json()["created"] is True
-    assert (lesson["lesson_date"], lesson["session_no"]) == (date.today().isoformat(), 1)
+    assert (lesson["lesson_date"], lesson["session_no"]) == (business_today().isoformat(), 1)
     again = send(teacher, "POST", start)
     assert again.json() == {"lesson": again.json()["lesson"], "created": False}
     assert again.json()["lesson"]["id"] == lesson["id"]
@@ -109,7 +110,7 @@ def test_assistant_starts_todays_lesson_idempotently_and_records_attendance(
 
 def test_start_today_refuses_a_cancelled_lesson(engine: Engine, world: dict) -> None:
     teacher = login("teacher")
-    lesson = make_lesson(teacher, world["A"], date.today().isoformat())
+    lesson = make_lesson(teacher, world["A"], business_today().isoformat())
     cancel = {"version": lesson["version"], "status": "CANCELLED"}
     assert send(teacher, "PATCH", f"/api/lessons/{lesson['id']}", cancel).status_code == 200
     refused = send(login("assistant"), "POST", f"/api/classrooms/{world['A']}/lessons/today")
