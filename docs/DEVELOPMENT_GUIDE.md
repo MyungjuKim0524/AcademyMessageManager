@@ -117,6 +117,7 @@ docker stop academy-learningops-postgres-test
 
 - 브라우저는 `npx playwright install chromium`으로 한 번 설치한다.
 - 시드 결과(`frontend/e2e-seed.json`, `frontend/e2e-upload.xlsx`)와 `test-results/`는 Git에서 제외된다.
+- 시드와 서버는 "오늘"을 한국 날짜(`app.clock.business_today()`)로 정하므로, E2E 브라우저도 `playwright.config.ts`의 `timezoneId: 'Asia/Seoul'`로 실행한다. UTC 러너에서 한국 시간 00~09시에 분석 화면 기간이 하루 모자라는 문제를 막기 위해서다.
 - 첫 실행에서 겪은 문제와 해결은 [v2.1 E2E 첫 실행 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
 
 **CI(GitHub Actions, `.github/workflows/ci.yml`)** 는 `main` push와 모든 PR에서 job 3개를 실행한다. 운영 DB·운영 비밀값은 쓰지 않는다.
