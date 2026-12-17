@@ -375,6 +375,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | CI `Frontend`: `vitest run` | 16 파일 · 121 PASS | 2026-11-30 (PR #4 CI) |
 | Playwright E2E | 5/5 PASS | 2026-11-30 (로컬 격리 DB 2회, PR #6 CI `e2e` job) |
 | `main` CI(`17b263d`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 121 PASS · 5/5 PASS | 2026-12-17 (의존성 갱신·PR #22 병합 후) |
+| CI `Frontend`: `vitest run` | 16 파일 · 123 PASS | 2026-12-17 (PR #23, 분석 화면 버튼 테스트 2개 추가. 로컬 전체 실행도 123 PASS) |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
