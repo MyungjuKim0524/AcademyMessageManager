@@ -56,6 +56,11 @@ app.include_router(notifications_router)
 app.include_router(lesson_upload_router)
 app.include_router(message_operations_router)
 app.include_router(analytics_router)
+if settings.metrics_enabled:
+    # Local observability experiment only (refused in production by production_problems).
+    from app import metrics
+
+    metrics.install(app)
 
 
 def error_response(status: int, code: str, message: str, fields: list[dict] | None = None):

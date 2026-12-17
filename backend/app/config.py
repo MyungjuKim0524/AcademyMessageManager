@@ -61,6 +61,9 @@ class Settings:
     # SEC-05: a session unused for this long is revoked (absolute TTL above still applies).
     db_mode: str = ""
     session_idle_minutes: int = 60
+    # Local observability experiment: expose /metrics and record request metrics. Off by default
+    # and refused in production (production_problems): the endpoint has no authentication.
+    metrics_enabled: bool = False
 
 
 def _idle_minutes(ttl_minutes: int) -> int:
@@ -100,6 +103,8 @@ def production_problems(settings: "Settings") -> list[str]:
         problems.append(
             "test switches (ACADEMY_DB_TEST_MODE, ACADEMY_RUN_POSTGRES_INTEGRATION) must be unset"
         )
+    if settings.metrics_enabled:
+        problems.append("ACADEMY_METRICS_ENABLED must be unset (/metrics has no authentication)")
     # ACADEMY_PROXY_DIAGNOSTICS stays allowed: the deployment guide enables it briefly
     # (admin-only endpoint) for the post-deployment address check.
     return problems
@@ -132,4 +137,5 @@ def get_settings() -> Settings:
         hsts_max_age=int(os.getenv("ACADEMY_HSTS_MAX_AGE", "0")),
         db_mode=os.getenv("ACADEMY_DB_MODE", "").strip(),
         session_idle_minutes=_idle_minutes(int(os.getenv("ACADEMY_SESSION_TTL_MINUTES", "480"))),
+        metrics_enabled=os.getenv("ACADEMY_METRICS_ENABLED", "0") == "1",
     )
