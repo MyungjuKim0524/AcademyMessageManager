@@ -9,6 +9,17 @@ Java Swing 데스크톱 프로그램(v1.x)을 **FastAPI + React + PostgreSQL** �
 
 저장소 이름 AcademyMessageManager는 v1.x(Java) 시절 이름이며, v2.0.0부터 Academy LearningOps로 바뀌었습니다.
 
+## 한눈에 보기
+
+학원 조교로 일하며 직접 겪은 반복 업무(출결·성적 정리, 학부모 성적 안내 메시지 작성)를 웹서비스로 자동화했습니다.
+
+| 영역 | 한 일 | 근거 |
+|---|---|---|
+| **정합성·동시성** | 메시지 발송과 출결·성적 저장 사이의 경쟁 상태(TOCTOU) 등 4건 수정. 새 회귀 테스트 23건이 수정 전 실패 → 수정 후 통과 | [정합성 수정 보고서](docs/reviews/phase11_3_integrity_remediation.md) |
+| **SQL 성능** | 반 단위 출결 쿼리 369.8 ms → 45.9 ms(`EXPLAIN ANALYZE`, 합성 출결 55,682행. API 전체 응답 시간이 아님) | [Phase 10 보고서 14절](docs/archive/phases/phase10-learning-analytics.md#14-성능-테스트-db-합성-데이터에서-실측-끝나면-rollback) |
+| **품질 자동화** | PR마다 백엔드·프론트엔드·브라우저 E2E를 CI로 실행하고, 세 검사가 모두 통과해야 `main`에 병합(Ruleset). 의존성은 Dependabot이 매주 제안 | [CI 설정](.github/workflows/ci.yml) · [main Ruleset](docs/ci/main-ruleset.md) |
+| **AI 활용 판단** | 학생 개인정보를 외부 AI로 보낼 수 없어 서비스에는 AI 기능을 넣지 않고 규칙 기반으로 자동화. 개발에는 AI 코딩 에이전트를 쓰되 공통 규칙, 작성자와 다른 검증자, CI로 통제 | [AI 범위 제외 결정](docs/plans/v2.1-v3.0/00_README.md#ai-범위-제외-결정) · [AGENTS.md](AGENTS.md) |
+
 ## 개발 배경
 
 학원 조교로 근무하며 학생별 출결·과제·시험 결과를 정리하고 학부모에게 성적 안내 메시지를 작성하는 반복 업무의 비효율성을 발견했습니다. 이를 해결하기 위해 Excel·CSV 기반의 데이터 처리부터 메시지 자동 생성 및 이메일 발송까지 지원하는 Java Swing 데스크톱 프로그램을 개발했습니다.
