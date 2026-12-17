@@ -37,6 +37,14 @@ def _pauses(engine: Engine, enrollment_id: int):
     ).all()
 
 
+def _business_today(engine: Engine) -> date:
+    """The day the pause trigger writes: the academy's business day (Korea), not the runner's.
+
+    CI runs in UTC, so ``date.today()`` is a day behind between 00:00 and 09:00 in Korea.
+    """
+    return _sql(engine, "SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date").scalar_one()
+
+
 def _roster_ids(client, lesson_id: int) -> set[int]:
     roster = client.get(f"/api/lessons/{lesson_id}/attendance").json()
     return {row["enrollment_id"] for row in roster["items"] if row["eligible"]}
@@ -273,26 +281,27 @@ def test_pause_dates_decide_roster_membership(engine: Engine, world: dict) -> No
 def test_status_changes_outside_the_api_leave_dated_pauses(engine: Engine, world: dict) -> None:
     teacher = login("teacher")
     s2 = world["s2"]
+    today = _business_today(engine)
     old = make_lesson(teacher, world["A"], "2026-11-03")
     # The Java import changes only enrollment.status; the trigger dates the pause.
     _sql(engine, "UPDATE enrollment SET status='PAUSED' WHERE id=:e", e=s2)
-    assert _pauses(engine, s2) == [(TODAY, None, "STATUS_CHANGE")]
+    assert _pauses(engine, s2) == [(today, None, "STATUS_CHANGE")]
     assert s2 in _roster_ids(teacher, old["id"])  # past lessons are no longer wiped out
     _sql(engine, "UPDATE enrollment SET status='PAUSED' WHERE id=:e", e=s2)  # same status: no-op
     _sql(engine, "UPDATE enrollment SET status='ACTIVE' WHERE id=:e", e=s2)
-    assert _pauses(engine, s2) == [(TODAY, TODAY + timedelta(days=1), "STATUS_CHANGE")]
+    assert _pauses(engine, s2) == [(today, today + timedelta(days=1), "STATUS_CHANGE")]
 
     with pytest.raises(IntegrityError):  # overlapping pause rows are rejected by EXCLUDE
         _sql(
             engine,
             "INSERT INTO enrollment_pause(enrollment_id,paused_from,resumed_on) VALUES(:e,:f,NULL)",
             e=s2,
-            f=TODAY,
+            f=today,
         )
 
     # Re-paused before that pause ended (repeated imports on one day): the pause continues.
     _sql(engine, "UPDATE enrollment SET status='PAUSED' WHERE id=:e", e=s2)
-    assert _pauses(engine, s2) == [(TODAY, None, "STATUS_CHANGE")]
+    assert _pauses(engine, s2) == [(today, None, "STATUS_CHANGE")]
 
     # Legacy PAUSED rows without any pause history keep the conservative rule (excluded).
     _sql(engine, "DELETE FROM enrollment_pause WHERE enrollment_id=:e AND resumed_on IS NULL", e=s2)
@@ -307,4 +316,4 @@ def test_status_changes_outside_the_api_leave_dated_pauses(engine: Engine, world
         s=student,
         c=world["A"],
     ).scalar_one()
-    assert _pauses(engine, new) == [(TODAY, None, "STATUS_CHANGE")]
+    assert _pauses(engine, new) == [(today, None, "STATUS_CHANGE")]
