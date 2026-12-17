@@ -45,10 +45,9 @@ Prometheus (Docker, 5초 간격 수집) ──▶ Grafana (Docker, 프로비저�
 - **DB:** 기존 격리 테스트 DB(55432)를 쓴다. 안전 가드(`app/db/safety.py`)가 55431과 55432만 허용하므로 새 DB를 만들지 않는다. 실험하는 동안에는 다른 에이전트가 테스트 DB를 쓰지 않도록 한다(AGENTS.md 2절).
 - **API:** Windows에서 uvicorn 워커 1개로 띄운다. Render와 프로세스 구성은 같지만, CPU·네트워크·DB(Neon) 지연은 다르다.
 - **Docker → 호스트:** Prometheus와 k6는 `host.docker.internal:8000`으로 API에 접근한다.
-  - ☐ 확인 필요: `ACADEMY_API_HOST=127.0.0.1`로 바인딩한 서버에 Docker Desktop에서 접근이 되는가.
-  - 안 되면 Prometheus·k6를 Windows 바이너리로 실행한다. `0.0.0.0` 바인딩은 쓰지 않는다.
-- **새 파일:** `compose.observability.yml`, `observability/prometheus.yml`, `observability/grafana/provisioning/**`, `observability/k6/*.js`
-- **D 드라이브:** Grafana·Prometheus 데이터는 named volume 대신 D 드라이브 경로에 바인드하거나, 실험이 끝나면 `stop`한다. 기존 컨테이너·볼륨은 건드리지 않는다.
+  - ✅ 확인함(2026-12-18): `127.0.0.1`에만 바인딩한 서버에 컨테이너가 접근된다. `0.0.0.0` 바인딩도, Windows 바이너리 대체도 필요 없다.
+- **새 파일:** `compose.observability.yml`, `observability/prometheus.yml`, `observability/grafana/provisioning/**`, `observability/k6/*.js`. 실행 보조로 `observability/Dockerfile.*`, `with-test-db.ps1`, `run-s3.ps1`, `README.md`를 더했다.
+- **D 드라이브:** 이 PC의 Docker Desktop은 D:를 가상머신에 공유하지 않아 D: 경로 바인드 마운트가 빈 폴더로 보인다(2026-12-18 확인). 그래서 설정은 이미지에 복사하고 데이터는 새 named volume에 둔다. Docker 디스크가 D:(`D:\DockerData`)에 있어 C:는 쓰지 않는다. 기존 컨테이너·볼륨은 건드리지 않고, 끝나면 `stop`만 쓴다. 자세한 내용은 [observability/README.md](../../observability/README.md).
 
 ## 5. 백엔드 변경 (최소)
 

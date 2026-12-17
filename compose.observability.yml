@@ -1,0 +1,96 @@
+name: academy-observability
+
+# Local observability experiment (docs/experiments/observability-capacity-plan.md).
+# Not part of the product: nothing here is deployed to Render / Neon.
+#
+#   docker compose -f compose.observability.yml up -d --build    # Prometheus + Grafana
+#   docker compose -f compose.observability.yml --profile k6 run --rm --build k6 run /scripts/s1-baseline.js
+#   docker compose -f compose.observability.yml stop              # never `down -v`
+#
+# No bind mounts on purpose. Docker Desktop on this machine does not share the D: drive into its VM
+# (a `-v D:\...:/x` mount shows an EMPTY folder, with no error), so configuration is copied into
+# small images at build time (observability/Dockerfile.*) and data lives in new named volumes. Those
+# volumes are stored in Docker's own disk, which is on D: (D:\DockerData\DockerDesktopWSL). After
+# editing a file under observability/, re-run with --build.
+#
+# Both UIs listen on 127.0.0.1 only. The API under test runs on the host (uvicorn, one worker) and
+# is reached as host.docker.internal:8000. Existing containers and volumes are not touched: every
+# name below is new, and nothing refers to the PostgreSQL test containers.
+
+services:
+  prometheus:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.prometheus
+    image: academy-observability/prometheus:local
+    container_name: academy-observability-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - prometheus_data:/prometheus
+    labels:
+      academy.environment: observability-experiment
+
+  grafana:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.grafana
+    image: academy-observability/grafana:local
+    container_name: academy-observability-grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Loopback-only, synthetic data, no accounts: open the dashboard without a login.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # No traffic to the outside world from the experiment.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/dashboards/academy-capacity.json
+    volumes:
+      - grafana_data:/var/lib/grafana
+    labels:
+      academy.environment: observability-experiment
+
+  # Load generator. Only runs on request (`--profile k6 run --rm --build k6 run /scripts/<file>`),
+  # so `up -d` never starts a load test by accident.
+  k6:
+    build:
+      context: ./observability
+      dockerfile: Dockerfile.k6
+      additional_contexts:
+        data: ./data
+    image: academy-observability/k6:local
+    profiles: ["k6"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # The staff account is read from the current shell, never written to a file.
+      LOAD_EMAIL: ${LOAD_EMAIL:-}
+      LOAD_PASSWORD: ${LOAD_PASSWORD:-}
+      BASE_URL: ${BASE_URL:-http://host.docker.internal:8000}
+      K6_NO_USAGE_REPORT: "true"
+    volumes:
+      - k6_results:/results
+    labels:
+      academy.environment: observability-experiment
+
+volumes:
+  prometheus_data:
+    name: academy_observability_prometheus_data
+  grafana_data:
+    name: academy_observability_grafana_data
+  k6_results:
+    name: academy_observability_k6_results
