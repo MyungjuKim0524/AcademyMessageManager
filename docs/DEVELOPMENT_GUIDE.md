@@ -117,6 +117,7 @@ docker stop academy-learningops-postgres-test
 
 - 브라우저는 `npx playwright install chromium`으로 한 번 설치한다.
 - 시드 결과(`frontend/e2e-seed.json`, `frontend/e2e-upload.xlsx`)와 `test-results/`는 Git에서 제외된다.
+- 시드와 서버는 "오늘"을 한국 날짜(`app.clock.business_today()`)로 정하므로, E2E 브라우저도 `playwright.config.ts`의 `timezoneId: 'Asia/Seoul'`로 실행한다. UTC 러너에서 한국 시간 00~09시에 분석 화면 기간이 하루 모자라는 문제를 막기 위해서다.
 - 첫 실행에서 겪은 문제와 해결은 [v2.1 E2E 첫 실행 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
 
 **CI(GitHub Actions, `.github/workflows/ci.yml`)** 는 `main` push와 모든 PR에서 job 3개를 실행한다. 운영 DB·운영 비밀값은 쓰지 않는다.
@@ -129,6 +130,7 @@ docker stop academy-learningops-postgres-test
 
 - 전체 Vitest는 수 분(약 5~10분, 2026-12-17 로컬 실측 약 5~8분, CI는 약 1분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
 - 커버리지는 측정하지 않는다(도구 미설치). 테스트 수치의 의미는 `docs/DEVELOPMENT_HISTORY.md` 9.8절을 본다.
+- GitHub 저장소 설정 "병합 후 브랜치 자동 삭제"(`delete_branch_on_merge`)를 켰다(2026-12-18). PR을 병합하면 원격 브랜치는 지워지지만 로컬 브랜치는 남으므로, 병합 뒤에 `git fetch --prune`과 `git branch -d <브랜치>`로 정리한다.
 
 ## 5. 스키마 변경
 

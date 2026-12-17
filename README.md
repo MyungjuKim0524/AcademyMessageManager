@@ -164,12 +164,12 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 | 범위 | 결과 | 실행일 |
 |---|---|---|
-| 백엔드 DB 없는 테스트 | 193개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip) | 2026-12-17 |
+| 백엔드 DB 없는 테스트 | 198개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip) | 2026-12-17 |
 | PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 | 2026-12-17 |
 | 프론트엔드 Vitest | 16개 파일 · 123개 실행 · 통과 (PR #23에서 분석 화면 버튼 테스트 2개 추가) | 2026-12-17 |
 | Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 | 2026-12-17 |
 
-- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `9b8b679`의 CI, 2026-12-17, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
+- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `493c0ff`의 CI, 2026-12-17, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
 
 ### E2E 실행 절차 (격리 테스트 DB 전용)

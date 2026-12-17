@@ -383,6 +383,8 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | 로컬 재실행(문서 정합성 점검) | Ruff 통과 · `pytest -m "not postgres"` 194 PASS(샘플 엑셀이 있어 skip 없음) · `-m postgres` 141개 수집(실행하지 않음) · Vitest 16 파일 123 PASS(약 7.6분) · ERD `--check` 통과 | 2026-12-17 |
 | 로컬 `.venv`를 `pyproject.toml` 고정 버전으로 맞춘 뒤 재실행 | 12-15 Dependabot 갱신(PR #15) 뒤 로컬 `.venv`가 이전 버전(FastAPI 0.162 등)이었다. `pip install -e ".[dev]"` 후 Ruff 통과 · DB 없는 pytest 194 PASS. FastAPI 0.168은 파일 업로드 필드에 `"format": "binary"`를 추가하므로 `openapi.json`을 다시 생성했다(3곳, API 동작 변화 없음). OpenAPI·ERD `--check`는 CI에서 실행하지 않아 이 차이가 드러나지 않았다. 그래서 CI `Backend` job에 두 검사를 추가했다 | 2026-12-17 |
 | `main` CI(`9b8b679`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 새 `--check` 단계(OpenAPI·ERD)도 통과 | 2026-12-17 (PR #25 병합 후, 3개 job 성공) |
+| `main` CI(`c71dd3c`): 같은 4개 검사 | 193 PASS + 1 SKIP · **140 PASS + 1 FAIL** · 16 파일 123 PASS · 5/5 PASS | 2026-12-17 15:04 UTC(한국 12-18 00:04). PR #26(문서만 변경) 병합 후. 실패는 날짜 경계 때문이며 코드 변경과 무관. 이후 PR #28·#29로 해결(7절 "날짜 기준") |
+| `main` CI(`493c0ff`): 같은 4개 검사 | 198 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 날짜 경계로 실패하던 시간대(UTC 19시)에서 전부 통과 | 2026-12-17 19:07 UTC(한국 12-18 04:07). PR #29 병합 후. 단위 198은 `tests/test_clock.py` 5개 추가분 |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
@@ -406,10 +408,14 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 개발 DB를 head(011)로 갱신(2026-11-21, 백업 후)
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
-- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사(2026-12-13~17, PR #9~#25)
+- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사, ADR 0002, 병합 후 브랜치 자동 삭제 설정, 날짜 기준 통일(2026-12-13~18, PR #9~#29)
 
 ### 부분 완료 또는 검증 필요
 
+- **날짜 기준(2026-12-17 발견, 2026-12-18 해결, PR #28·#29)**: DB 트리거(Migration 007의 `BUSINESS_TODAY`)는 `Asia/Seoul` 날짜로 "오늘"을 정하고 브라우저는 사용자의 로컬(한국) 날짜를 보내는데, 앱 코드(`auth`·`learningops`·`academics`·`lesson_upload`·`message_operations`·`analytics`, 21곳)는 서버의 로컬 날짜 `date.today()`를 썼고 시간대 설정은 어디에도 없었다. 서버가 UTC이면 한국 시간 00~09시에 둘이 하루 어긋난다. 코드로 확인한 영향은 그 시간대에 오늘 수업을 "완료"로 바꾸면 미래 날짜로 거부되고, 분석·메시지 현황의 기준일이 하루 전으로 잡히는 것이다(실제 화면에서는 재현하지 않았다). 드러난 증상은 그 시간대의 CI에서 `test_status_changes_outside_the_api_leave_dated_pauses` 1건이 실패한 것이다(`main` `c71dd3c`). 한국 시간대 PC에서는 통과해 로컬에서는 보이지 않았다.
+  - **조치**: 트리거 테스트의 기대값을 DB가 쓰는 한국 날짜로 맞췄다(PR #28). 앱은 `backend/app/clock.py`의 `business_today()`(UTC+9, 한국은 서머타임이 없어 고정 오프셋이 정확하고 새 의존성이 필요 없다) 하나로 통일하고, 21곳을 모두 바꿨다(PR #29). `tests/test_clock.py`가 앱 코드의 `date.today()` 재도입을 막는다. E2E 시드는 같은 함수를 쓰고, E2E 브라우저는 `timezoneId: 'Asia/Seoul'`로 실행해 실제 직원의 브라우저와 맞췄다. 이 과정에서 시드만 바꿨을 때 UTC 브라우저의 분석 기간이 하루 모자라 E2E 1건이 실패했고, 위 설정으로 해결했다.
+  - **검증**: 시계를 한국과 UTC(`TZ=UTC0`)로 바꿔 DB 없는 테스트 199개가 모두 통과했다. 날짜 경계 시간대(UTC 18~19시)에서 실행한 CI에서 PostgreSQL 통합 141, E2E 5가 통과했다(`main` `493c0ff`, 6절 표).
+  - **남은 것**: 배포 서버(Render)의 시간대는 확인하지 않았다. `business_today()`는 서버의 로컬 시간대가 아니라 UTC 현재 시각에서 한국 날짜를 계산하므로 서버 시간대와 무관해졌다. 날짜가 아닌 시각 값(`datetime.now(UTC)`로 쓰는 세션 만료, 승인 시각 등)은 이번에 바꾸지 않았다.
 - 배포 후 점검 중 미확인: 로그인 제한 구성 A′의 진단 엔드포인트 실측(R3, 환경변수로만 확인), 무료 플랜 유휴 정지 측정(R6). R5는 가상 데이터 전용이라 생략(`docs/reviews/phase11_4_release_readiness.md` 12절).
 - Java 레거시: 이 저장소에 포함하지 않는다. Migration 010(`import_*` 삭제) 이후 Java 테스트를 다시 실행한 기록은 없다.
 - 빈 PostgreSQL 17 일회용 DB에서 001→011 전체 재구성 검증 완료(2026-11-23, Phase 11-5-B). `011_staff_deleted_status` head, `btree_gist`, FK·UNIQUE·CHECK·Trigger와 Seed 멱등성·부분 복구를 확인했다.
@@ -524,7 +530,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
 - 재현하지 않은 문제는 **(추정)**, 근거 문서가 없는 결정 이유는 **(기록 없음)**으로 표시한다.
   - FastAPI 선택 이유와 보강 관리 누락 원인은 2026-11-21 개발자 회고(`docs/ENGINEERING_RETROSPECTIVE.md` 1·9절)로 채웠다. 현재 "(기록 없음)" 항목은 없다.
 - Java 경로는 기존 저장소 태그 기준이다.
-- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-17 `main` CI 기준으로는 193(+1 skip)·141·123이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
+- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-17 `main` CI 기준으로는 198(+1 skip)·141·123이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
 
 ### 9.0 구현 대응표
 
@@ -721,7 +727,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
   | **141** | 백엔드 PostgreSQL 통합 테스트(`pytest -m postgres`, 격리 테스트 DB) 141개 실행, 141 PASS / 0 FAIL / 0 SKIP | 2026-11-21, 11-4-B 최종 백엔드 변경 뒤 전체 회귀. 이후 앱 코드 변경은 404 응답 처리(2026-11-25, DB와 무관한 라우팅 오류 처리기)뿐이고 PostgreSQL 테스트는 재실행하지 않았다. 개수 141은 2026-11-25에도 같다 |
   | **121** | 프론트엔드 Vitest 테스트 121개(16개 파일) 실행, 121 PASS | 2026-11-25, 6절 표 참고 |
 
-  - 위 표는 2026-11-25 기준이다. 2026-12-17 `main` CI 결과는 6절 표에 있다(백엔드 단위 193 + 1 skip, PostgreSQL 통합 141, Vitest 123).
+  - 위 표는 2026-11-25 기준이다. 2026-12-17 `main` CI 결과는 6절 표에 있다(백엔드 단위 198 + 1 skip, PostgreSQL 통합 141, Vitest 123).
   - pytest 수치는 **테스트 항목** 기준이다. 테스트 함수 229개 중 `@pytest.mark.parametrize`(18곳)로 펼쳐진 경우를 각각 1개로 센다. 백엔드 합계는 307개(= 166 + 141)다(2026-11-25 기준).
   - 그래서 Java의 `@Test` 개수와 셈의 단위가 같지 않다. 버전 간 숫자를 직접 비교해 "몇 배 늘었다"고 말하지 않는다.
 - **Trade-off**:
