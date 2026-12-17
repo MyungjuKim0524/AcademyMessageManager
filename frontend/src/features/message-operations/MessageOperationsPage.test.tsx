@@ -109,7 +109,8 @@ describe('MessageOperationsPage', () => {
     window.sessionStorage.setItem('learningops.workingClassroom', '2')
     renderPage()
     await screen.findByText('00고2 토10 처리 목록')
-    expect(api.listObligations).toHaveBeenCalledWith(2, expect.any(String), expect.any(String), undefined, 50, 0)
+    // The card title comes from the summary; the list request follows in a later effect.
+    await waitFor(() => expect(api.listObligations).toHaveBeenCalledWith(2, expect.any(String), expect.any(String), undefined, 50, 0))
   })
 
   it('links a missing guardian e-mail to the contact editor for administrators only', async () => {
