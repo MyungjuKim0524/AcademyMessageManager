@@ -8,6 +8,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.exc import TimeoutError as SQLAlchemyTimeoutError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app import metrics
 from app.config import Settings
 from app.uploads import MAX_REQUEST_BYTES, UPLOAD_PATHS
 
@@ -91,6 +92,14 @@ class CompatibilityMiddleware:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        if (
+            self.settings.metrics_enabled
+            and scope["path"] == "/metrics"
+            and scope["method"] == "GET"
+        ):
+            # Prometheus text format, not this API's JSON envelope: skip the rewriting below.
             await self.app(scope, receive, send)
             return
         started, request_id = time.perf_counter(), str(uuid.uuid4())
@@ -248,6 +257,8 @@ class CompatibilityMiddleware:
                 # every exception after its handler, and the server then logs the full
                 # traceback including the exception text (SEC-07).
                 log_unhandled(exc, request_id, method, path)
+                if self.settings.metrics_enabled and isinstance(exc, SQLAlchemyTimeoutError):
+                    metrics.record_pool_timeout()
                 status, code, message = classify_database_error(exc) or (
                     500,
                     "INTERNAL_ERROR",
@@ -258,13 +269,16 @@ class CompatibilityMiddleware:
                 else:
                     error_code = code
         finally:
+            elapsed = time.perf_counter() - started
+            if self.settings.metrics_enabled:
+                metrics.record_request(scope, method, status_code, elapsed, error_code)
             logger.info(
                 "request_complete method=%s endpoint=%s status=%s "
                 "duration_ms=%s request_id=%s error_code=%s",
                 method,
                 path,
                 status_code,
-                int((time.perf_counter() - started) * 1000),
+                int(elapsed * 1000),
                 request_id,
                 error_code,
             )

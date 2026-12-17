@@ -64,6 +64,8 @@ packaging==26.4
     # via pytest
 pluggy==1.7.0
     # via pytest
+prometheus-client==0.27.0
+    # via academy-learningops-backend (pyproject.toml)
 psycopg==3.3.10
     # via academy-learningops-backend (pyproject.toml)
 psycopg-binary==3.3.10

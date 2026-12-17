@@ -9,6 +9,8 @@ from app.db.safety import UnsafeDatabaseError, require_database_url
 from app.errors import CompatibilityError
 
 DB_CONNECT_TIMEOUT_SECONDS = 5
+POOL_SIZE = 5
+POOL_MAX_OVERFLOW = 5
 
 
 def create_db_engine(database_url: str | None = None) -> Engine:
@@ -17,8 +19,8 @@ def create_db_engine(database_url: str | None = None) -> Engine:
     return create_engine(
         url,
         pool_pre_ping=True,
-        pool_size=5,
-        max_overflow=5,
+        pool_size=POOL_SIZE,
+        max_overflow=POOL_MAX_OVERFLOW,
         pool_timeout=10,
         pool_recycle=1800,
         echo=False,

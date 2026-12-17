@@ -58,38 +58,50 @@ Prometheus (Docker, 5초 간격 수집) ──▶ Grafana (Docker, 프로비저�
 
 ### 5.2 지표
 
+구현: `backend/app/metrics.py`. 이름은 Counter 규칙에 따라 노출 시 `_total`이 붙는다.
+
 | 지표 | 타입 | 라벨 | 기록 위치 |
 |---|---|---|---|
 | `academy_http_requests_total` | Counter | `method`, `route`, `status` | `CompatibilityMiddleware`의 `request_complete` 로그 지점 |
 | `academy_http_request_duration_seconds` | Histogram | `method`, `route` | 같은 지점 |
-| `academy_http_errors_total` | Counter | `error_code` | 같은 지점(`error_code != "-"`) |
-| `academy_db_pool_checked_out` | Gauge | 없음 | 수집 시점에 `engine.pool.checkedout()` |
-| `academy_db_pool_overflow` | Gauge | 없음 | 수집 시점에 `engine.pool.overflow()` |
-| `academy_db_pool_timeouts_total` | Counter | 없음 | `classify_database_error`에서 `SQLAlchemyTimeoutError`일 때 |
+| `academy_http_errors_total` | Counter | `error_code` | 같은 지점. **미들웨어가 직접 분류한 오류만** 센다(아래 참고) |
+| `academy_db_pool_checked_out` | Gauge | 없음 | 수집(scrape) 시점에 `engine.pool.checkedout()`. 엔진이 아직 없으면 0 |
+| `academy_db_pool_capacity` | Gauge | 없음 | `POOL_SIZE + POOL_MAX_OVERFLOW`(=10). 대시보드가 10을 하드코딩하지 않게 한다 |
+| `academy_db_pool_timeouts_total` | Counter | 없음 | 미들웨어의 예외 처리 지점에서 `SQLAlchemyTimeoutError`일 때 |
 
-- `academy_db_pool_timeouts_total`이 있어야 H2의 "DB 장애 vs 풀 포화"를 구분할 수 있다. 응답 코드와 메시지는 바꾸지 않는다.
+계획 초안에서 바뀐 점(2026-12-18 구현 중):
+- `academy_db_pool_overflow`는 뺐다. SQLAlchemy의 `overflow()`는 풀이 차기 전에는 음수라 해석이 헷갈린다. `checked_out`과 `capacity`로 포화도를 충분히 볼 수 있다.
+- 풀 타임아웃은 `classify_database_error`가 아니라 미들웨어 예외 처리 지점에서 센다. 분류 함수에 부작용을 넣지 않고, 같은 예외가 핸들러 경로로 한 번 더 들어와도 중복 집계되지 않게 하려는 것이다. 응답 코드와 메시지는 그대로다.
+- `academy_http_errors_total`은 미들웨어가 직접 분류한 코드(`DATABASE_UNAVAILABLE`, `TRANSACTION_CONFLICT`, `INTERNAL_ERROR`, `CORS_FORBIDDEN` 등)만 센다. 라우트 핸들러가 던진 `CompatibilityError`(예: `LOGIN_RATE_LIMITED`)는 기존 `request_complete` 로그에서도 `error_code=-`이므로 여기서도 빠진다. 이런 오류는 `academy_http_requests_total`의 `status`로 본다.
 - Histogram 버킷: `0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 15`. `pool_timeout=10`과 `connect_timeout=5`가 경계에 걸리도록 정했다.
 - 로그인 실패, 업로드 전용 지표는 이번 실험에서 뺀다. 업로드는 `route` 라벨로 충분하다.
 
 ### 5.3 라벨 규칙 (개인정보·카디널리티)
 
-- `route`는 경로 템플릿이다. FastAPI가 매칭 후 `scope["route"]`에 넣는 값의 `.path`(예: `/api/lessons/{lesson_id}/attendance`)를 쓴다. 매칭되지 않으면 `unmatched`.
+- `route`는 경로 템플릿이다. FastAPI가 매칭 후 `scope["route"]`에 넣는 값의 `.path`(예: `/api/lessons/{lesson_id}/attendance`)를 쓴다. 매칭되지 않으면 `unmatched`. 미들웨어가 라우팅 전에 거절한 요청(CORS 403, 405, 413, 415)도 `unmatched`로 묶인다.
+- `method`는 표준 동사 7개만 쓰고 나머지는 `OTHER`로 묶는다.
 - 실제 경로, 쿼리 문자열, 사용자·학생·반 이름과 ID는 라벨에 넣지 않는다.
 - `/metrics`, `/api/health`는 집계하지 않는다.
 
 ### 5.4 `/metrics` 노출
 
-- `ACADEMY_METRICS_ENABLED=1`일 때만 `prometheus_client.make_asgi_app()`을 `/metrics`에 mount한다. 기본값은 OFF이고 Render에는 설정하지 않는다.
-- mount는 OpenAPI에 나타나지 않는다. `generate_openapi.py --check`가 그대로 통과해야 한다.
+- `ACADEMY_METRICS_ENABLED=1`일 때만 `GET /metrics`를 추가한다. 기본값은 OFF이고 Render에는 설정하지 않는다. 운영(`ACADEMY_DB_MODE=production`)에서 켜져 있으면 `production_problems`가 시작을 거부한다.
+- Starlette 일반 라우트(`include_in_schema=False`)라 OpenAPI에 나타나지 않는다. `generate_openapi.py --check`가 그대로 통과한다. (`mount`로 붙이면 `/metrics` → `/metrics/` 307 리다이렉트가 생겨 일반 라우트로 바꿨다.)
+- 이 응답은 Prometheus 텍스트 형식이라, 미들웨어가 모든 응답의 `Content-Type`을 JSON으로 덮어쓰는 처리를 건너뛴다(`/metrics` GET만 우회). 인증이 없으므로 로컬 실험 전용이다.
 - 워커 1개 기준이다. 워커를 늘리면 `PROMETHEUS_MULTIPROC_DIR` 모드가 필요하다는 점을 결과 문서에 적는다.
 
 ### 5.5 테스트 (DB 없는 pytest)
 
-1. OFF일 때 `/metrics`가 404이고, 기존 응답 헤더가 바뀌지 않는다.
-2. ON일 때 `/api/lessons/123/attendance` 요청 뒤 라벨에 `{lesson_id}`가 있고, `123`은 없다.
-3. 가상 학생 이름이 담긴 요청을 보낸 뒤에도 `/metrics` 본문에 그 이름이 없다.
-4. 존재하지 않는 경로 100개를 요청해도 `route` 라벨 값은 `unmatched` 하나만 늘어난다.
-5. 풀 타임아웃 예외를 분류하면 `academy_db_pool_timeouts_total`이 1 증가하고, 응답은 기존과 같은 503이다.
+`backend/tests/test_metrics.py`(13건). 실제 `CompatibilityMiddleware`를 작은 앱에 붙여, `app.main`을 다시 불러오지 않고 스위치를 켠다.
+
+1. OFF일 때 실제 앱의 `/metrics`가 404이고, 꺼진 미들웨어는 아무것도 기록하지 않는다.
+2. ON일 때 `/api/lessons/123456/attendance` 요청 뒤 라벨에 `{lesson_id}`가 있고 `123456`은 없다.
+3. 가상 학생 이름과 쿼리 문자열이 `/metrics` 본문에 없다.
+4. 존재하지 않는 경로 100개가 `route="unmatched"` 한 시리즈로 합쳐진다. 표준이 아닌 HTTP 메서드는 `OTHER`로 묶인다.
+5. `/api/health`와 `/metrics`는 집계되지 않는다. 스크랩 응답은 JSON이 아니라 Prometheus 텍스트다.
+6. 풀 타임아웃은 기존과 같은 `503 DATABASE_UNAVAILABLE`로 답하면서 `academy_db_pool_timeouts_total`을 1 올린다.
+7. 풀 게이지는 수집 시점의 값을 따르고, 엔진이 없으면 0이다.
+8. 운영 설정에서 켜면 `production_problems`가 거부한다. 환경변수는 `1`일 때만 켜진다.
 
 ## 6. Grafana 대시보드 (1장, JSON 프로비저닝)
 
@@ -159,7 +171,7 @@ Prometheus (Docker, 5초 간격 수집) ──▶ Grafana (Docker, 프로비저�
 ## 11. 완료 기준
 
 - `verify-all.ps1` 통과. CI `Backend`·`Frontend`·`E2E` 통과. OpenAPI·ERD 변경 없음.
-- `ACADEMY_METRICS_ENABLED`가 꺼져 있을 때 기존 동작과 응답 헤더가 같음(5.5절 테스트 1).
+- `ACADEMY_METRICS_ENABLED`가 꺼져 있을 때 기존 동작이 같음(5.5절 테스트 1). 기존 pytest 전부 통과.
 - 8절 표가 S1·S3 이상 채워지고, 9절 판정이 기록됨.
 - 결과 문서에 "로컬 합성 부하 측정이며 운영 성능이 아니다"를 명시함.
 
