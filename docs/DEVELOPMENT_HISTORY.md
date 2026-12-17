@@ -272,7 +272,8 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - README 첫 화면에 한눈에 보기 표를 추가했다(PR #20).
   - 남은 항목 "매월 1일 날짜 경계"는 분석 화면 기본 기간이 최근 28일이라 해당 없음으로 정리했다(PR #21). 타이밍에 따라 실패하던 Vitest 1건(`MessageOperationsPage`)은 단언을 `waitFor`로 기다리게 고쳤다(PR #22).
   - 분석 화면의 `수업 목록 확인`·`평가 관리로 이동` 버튼에 Vitest 클릭 테스트 2개를 추가해 Vitest가 121 → 123개가 됐다(PR #23). 화면 코드는 바꾸지 않았다. 문서는 PR #24에서 이 시점에 맞춰 정리했다.
-  - 로컬 `.venv`가 Dependabot 갱신 전 버전이어서 `openapi.json`이 고정 버전(FastAPI 0.168)의 생성 결과와 달랐다. 다시 생성하고, CI `Backend` job에 OpenAPI·ERD `--check` 단계를 추가해 생성 문서가 코드와 어긋나면 병합되지 않게 했다.
+  - 로컬 `.venv`가 Dependabot 갱신 전 버전이어서 `openapi.json`이 고정 버전(FastAPI 0.168)의 생성 결과와 달랐다. 다시 생성하고, CI `Backend` job에 OpenAPI·ERD `--check` 단계를 추가해 생성 문서가 코드와 어긋나면 병합되지 않게 했다(PR #25).
+  - 모듈형 모놀리스를 유지하고 MSA로 분리하지 않은 근거를 [ADR 0002](decisions/0002-modular-monolith.md)로 기록했다. 방향은 이전에 정해졌고 근거만 이때 정리했다. 비교는 구조에서 추론한 것이며 분리를 시도하거나 측정하지 않았다.
 
 ## 4. Database Architecture
 
@@ -381,6 +382,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | `main` CI(`38c335d`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS | 2026-12-17 (PR #23 병합 후, Backend·Frontend·E2E 3개 job 성공) |
 | 로컬 재실행(문서 정합성 점검) | Ruff 통과 · `pytest -m "not postgres"` 194 PASS(샘플 엑셀이 있어 skip 없음) · `-m postgres` 141개 수집(실행하지 않음) · Vitest 16 파일 123 PASS(약 7.6분) · ERD `--check` 통과 | 2026-12-17 |
 | 로컬 `.venv`를 `pyproject.toml` 고정 버전으로 맞춘 뒤 재실행 | 12-15 Dependabot 갱신(PR #15) 뒤 로컬 `.venv`가 이전 버전(FastAPI 0.162 등)이었다. `pip install -e ".[dev]"` 후 Ruff 통과 · DB 없는 pytest 194 PASS. FastAPI 0.168은 파일 업로드 필드에 `"format": "binary"`를 추가하므로 `openapi.json`을 다시 생성했다(3곳, API 동작 변화 없음). OpenAPI·ERD `--check`는 CI에서 실행하지 않아 이 차이가 드러나지 않았다. 그래서 CI `Backend` job에 두 검사를 추가했다 | 2026-12-17 |
+| `main` CI(`9b8b679`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 새 `--check` 단계(OpenAPI·ERD)도 통과 | 2026-12-17 (PR #25 병합 후, 3개 job 성공) |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
@@ -404,7 +406,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 개발 DB를 head(011)로 갱신(2026-11-21, 백업 후)
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
-- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강(2026-12-13~17, PR #9~#24)
+- 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사(2026-12-13~17, PR #9~#25)
 
 ### 부분 완료 또는 검증 필요
 
