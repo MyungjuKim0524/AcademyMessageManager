@@ -7,12 +7,19 @@
 # - Nothing is merged automatically. Every Dependabot PR must pass the required checks
 #   (Backend, Frontend, E2E; see docs/ci/main-ruleset.md) and be approved by the maintainer.
 #
-# Known limitation (backend)
+# Backend constraints (observed 2026-12-15)
 # - backend/pyproject.toml pins exact versions, and CI installs with
-#   `pip install -c backend/requirements/ci-constraints.txt -e ".[dev]"`. If Dependabot bumps
-#   only pyproject.toml, the two files disagree and the Backend job fails. That is the intended
-#   safe outcome: regenerate the constraints on Linux / Python 3.12
-#   (backend/requirements/compile-ci-constraints.sh, add --upgrade) in the same PR, then re-run CI.
+#   `pip install -c backend/requirements/ci-constraints.txt -e ".[dev]"`. This was expected to
+#   make the two files disagree after a Dependabot bump. In practice the first backend PR (#15)
+#   changed pyproject.toml AND backend/requirements/ci-constraints.txt together and the Backend
+#   job passed, so no manual regeneration was needed.
+# - If a future PR changes only one of the two files and the Backend job fails, regenerate the
+#   constraints on Linux / Python 3.12 (backend/requirements/compile-ci-constraints.sh, add
+#   --upgrade) in that PR and re-run CI.
+#
+# Reviewing major updates
+# - A green CI is not enough. Also check the package's `engines` against the Node version used
+#   locally and in CI, and build once on Windows (the maintainer's machine) before merging.
 version: 2
 updates:
   - package-ecosystem: "pip"
