@@ -142,7 +142,7 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 ## 시작하기
 
-준비물: Python 3.12+, Node.js 24.x, Docker Desktop
+준비물: Python 3.12+, Node.js 24.15 이상(24.x, 테스트 도구 jsdom 31의 요구 버전), Docker Desktop
 
 처음 한 번은 의존성 설치와 DB 컨테이너 생성이 필요합니다([개발 가이드 3절](docs/DEVELOPMENT_GUIDE.md#3-로컬-db와-실행)). 그다음:
 
@@ -163,12 +163,12 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 | 범위 | 결과 | 실행일 |
 |---|---|---|
-| 백엔드 DB 없는 테스트 | 165개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip, PR #4 CI) | 2026-11-30 |
-| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 (PR #4 CI 및 로컬 PG) | 2026-11-30 |
-| 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 (PR #4 CI) | 2026-11-30 |
-| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 (로컬 격리 PostgreSQL 2회 반복, PR #6 CI `e2e` job) | 2026-11-30 |
+| 백엔드 DB 없는 테스트 | 193개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip) | 2026-12-17 |
+| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 | 2026-12-17 |
+| 프론트엔드 Vitest | 16개 파일 · 121개 실행 · 통과 | 2026-12-17 |
+| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 | 2026-12-17 |
 
-- 수치는 **실행해서 통과한 테스트 수**이며, 커버리지는 측정하지 않았습니다.
+- 수치는 `main` CI(`17b263d`, 2026-12-17)에서 **실행해서 통과한 테스트 수**이며, 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
 
 ### E2E 실행 절차 (격리 테스트 DB 전용)

@@ -4,7 +4,7 @@
 
 ## 1. 준비물
 
-- Python 3.12 이상, Node.js(로컬 검증 24.x)와 npm
+- Python 3.12 이상, Node.js 24.15 이상(24.x. 테스트 도구 jsdom 31의 요구 버전, 로컬 검증 24.22)과 npm
 - Docker Desktop(PostgreSQL 17.6 컨테이너)
 - Windows PowerShell 기준으로 스크립트를 작성했다(`scripts/*.ps1`).
 
@@ -127,7 +127,7 @@ docker stop academy-learningops-postgres-test
 | Frontend | oxlint → Vitest → 프로덕션 빌드 |
 | E2E | 일회용 PostgreSQL 17.6 → 시드 → FastAPI·Vite 기동(30초 내 미준비 시 실패) → Playwright 5건 |
 
-- 전체 Vitest는 수 분(약 7~10분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
+- 전체 Vitest는 수 분(약 5~10분, 2026-12-17 로컬 실측 약 5분) 걸린다. 수정 중에는 영향받는 폴더만 실행하고, 마지막에 전체를 한 번 실행한다.
 - 커버리지는 측정하지 않는다(도구 미설치). 테스트 수치의 의미는 `docs/DEVELOPMENT_HISTORY.md` 9.8절을 본다.
 
 ## 5. 스키마 변경
