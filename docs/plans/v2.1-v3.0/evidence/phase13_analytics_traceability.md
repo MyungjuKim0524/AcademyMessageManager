@@ -80,3 +80,17 @@
 갱신 집계: REUSED(PASS) 21건, PARTIAL 1건, GAP 0건.
 
 **G13 판정: 통과(2026-11-30 사용자 승인).** 남은 PARTIAL 1건은 신규 구현 없이 한계로 기록한다(README "알려진 제한").
+
+## 6. 버튼 2개 테스트 추가 후 갱신 (2026-12-17)
+
+남은 PARTIAL 1건의 버튼 2개에 Vitest 클릭 테스트를 추가했다. 화면 코드는 바꾸지 않았다.
+
+| 버튼 | 테스트 (`frontend/src/features/analytics/AnalyticsPage.test.tsx`) | 확인 내용 |
+|---|---|---|
+| `수업 목록 확인`(`AttendancePanel.tsx:42`) | `opens the lesson list from the warning about past lessons left out of the count` | 집계에서 빠진 지난 수업 안내 → `/classes?classroom=1&tab=lessons` |
+| `평가 관리로 이동`(`GradesPanel.tsx:170`) | `offers assessment management when the period has no assessments` | 평가 없는 기간 → `/classes?classroom=1&tab=grades` |
+
+두 버튼의 이동 주소를 일부러 바꾸면 두 테스트가 실패하고, 되돌리면 통과하는 것을 확인했다.
+`학습 현황`(`GradesPanel.tsx:134`)은 14-A2 E2E가 클릭한다. 따라서 R14 원본 기록 이동은 **REUSED(PASS)**로 갱신한다.
+
+갱신 집계: REUSED(PASS) 22건, PARTIAL 0건, GAP 0건.

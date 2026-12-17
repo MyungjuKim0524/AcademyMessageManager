@@ -107,6 +107,21 @@ describe('AnalyticsPage', () => {
     expect(await screen.findByText('이동: /classes?classroom=1&tab=attendance')).toBeInTheDocument()
   })
 
+  it('opens the lesson list from the warning about past lessons left out of the count', async () => {
+    renderPage()
+    expect(await screen.findByText('진행 기록이 없는 지난 수업 1개는 집계에서 빠졌습니다.')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('수업 목록 확인'))
+    expect(await screen.findByText('이동: /classes?classroom=1&tab=lessons')).toBeInTheDocument()
+  })
+
+  it('offers assessment management when the period has no assessments', async () => {
+    vi.mocked(api.getGrades).mockResolvedValue({ classroom_id: 1, date_from: '2026-10-01', date_to: '2026-10-31', assessments: [] })
+    renderPage('/analytics?tab=grades&classroom=1&from=2026-10-01&to=2026-10-31')
+    expect(await screen.findByText('이 기간에 평가가 없습니다.')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('평가 관리로 이동'))
+    expect(await screen.findByText('이동: /classes?classroom=1&tab=grades')).toBeInTheDocument()
+  })
+
   it('does not query an impossible period', async () => {
     renderPage('/analytics?classroom=1&from=2026-10-31&to=2026-10-01')
     expect(await screen.findByText('시작일이 종료일보다 늦습니다. 기간을 고쳐주세요.')).toBeInTheDocument()
