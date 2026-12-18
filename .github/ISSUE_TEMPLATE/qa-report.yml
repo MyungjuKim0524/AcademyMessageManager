@@ -1,0 +1,80 @@
+name: QA 결함·테스트 누락 및 개선
+description: 결함, 테스트 누락, CI 실행 문제와 관련 개선 작업을 등록합니다.
+title: "[QA] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        제목에는 대상과 필요한 변경을 적어 주세요. 같은 이슈가 이미 있으면 기존 이슈에 증거를 추가해 주세요.
+        재현에는 합성 데이터를 사용해 주세요.
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: 종류
+      options:
+        - 버그
+        - 테스트 누락
+        - CI 실행 환경 문제
+        - 기능
+        - 리팩토링
+        - 문서
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options:
+        - 백엔드
+        - 프론트엔드
+        - 풀스택
+        - CI·DevOps
+        - 기타
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: 복잡도
+      options:
+        - 쉬움
+        - 보통
+        - 복잡
+  - type: textarea
+    id: context
+    attributes:
+      label: 대상과 재현 조건
+      description: 화면, API 또는 CI Job과 함께 발생 조건이나 작업이 필요한 이유를 적어 주세요.
+      placeholder: 사용자 역할, 합성 입력, 재현 단계, 브랜치 또는 커밋
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 기대 동작과 관찰 결과
+      description: 기대한 동작과 실제 결과를 적어 주세요. 테스트 누락이라면 아직 검증되지 않은 동작을 적어 주세요.
+      placeholder: |
+        기대 동작
+        관찰 결과 또는 미검증 동작
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 조건
+      description: 수정 PR에서 확인할 수 있는 조건을 적어 주세요. 테스트, 린트, 문서 검증은 해당하는 경우에 포함해 주세요.
+      placeholder: |
+        - [ ] 분석 화면에서 출결로 이동하면 선택한 반이 유지된다.
+        - [ ] 이 동작을 검증하는 회귀 테스트가 CI에서 통과한다.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 관련 증거
+      description: CI 실행 링크와 함께 실패한 Job·테스트 이름과 증상을 요약해 주세요. 수정 PR에서는 `Fixes #이슈번호`로 이슈를 연결할 수 있습니다.
+      placeholder: CI 실행 링크, 실패한 테스트, 관련 이슈 또는 PR
+  - type: textarea
+    id: implementation
+    attributes:
+      label: 구현 참고사항과 의존성
+      description: 관련 PRD, 수정 후보 파일, 따를 패턴, 기술적 고려사항과 선행 작업을 알려진 범위에서 적어 주세요.
+      placeholder: 관련 문서, 참조 코드, 성능·보안 고려사항, 선행 이슈 또는 외부 의존성
