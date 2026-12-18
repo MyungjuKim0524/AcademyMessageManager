@@ -1,0 +1,13 @@
+# Scrapes the local API's /metrics (ACADEMY_METRICS_ENABLED=1). One worker, so one target.
+# 5 s keeps the pool gauge close to what a 1-minute load step actually does; the dashboard's
+# rate() windows are 1 m, i.e. 12 samples.
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: academy-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8000"]

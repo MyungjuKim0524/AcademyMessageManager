@@ -1,0 +1,9 @@
+FROM grafana/k6:1.2.1
+COPY k6 /scripts
+# Only the synthetic benchmark workbook from the repository's data/ folder, by exact name. The
+# rest of data/ (notably data/backups/) is never copied into an image.
+COPY --from=data ["/가상학생-60명-5개반-토6.xlsx", "/data/"]
+# The k6 image runs as an unprivileged user; the volume mounted at /results must be writable by it.
+USER root
+RUN mkdir -p /results && chown 12345 /results
+USER 12345
