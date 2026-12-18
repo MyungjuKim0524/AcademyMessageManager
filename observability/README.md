@@ -66,7 +66,15 @@ docker compose -f compose.observability.yml --profile k6 run --rm --build k6 run
 - **S2** 10 VU의 S1 작업이 5분 동안 계속되고, 1~4분 구간에 업로드 VU 3명이 미리보기 → 확정을 반복한다. 같은 실행 안에서 업로드 전·중·후를 비교한다. 벤치마크 데이터가 없으면 미리보기가 막혀 확정은 실행되지 않고 `upload_preview_blocked`만 오른다.
 - **S3** 5 VU, 5분. `run-s3.ps1`이 시작 후 약 2분에 `docker stop academy-learningops-postgres-test`, 1분 뒤 `docker start`를 실행하고 UTC 시각을 출력한다. 이 시각을 대시보드·`request_complete` 로그와 맞춰 본다. 컨테이너와 볼륨은 지우지 않는다.
 
-k6는 로그인을 한 번만 한다(IP당 20회 로그인 제한에 걸리지 않게). 출결 저장은 다른 VU와 겹치면 `409 VERSION_CONFLICT`가 날 수 있고, 이는 낙관적 잠금이 동작한 것이라 `attendance_version_conflicts`로 따로 센다.
+k6는 로그인을 한 번만 한다(IP당 20회 로그인 제한에 걸리지 않게). 출결 저장은 다른 VU와 겹치면 `409 VERSION_CONFLICT`가 날 수 있고, 이는 낙관적 잠금이 동작한 것이라 `attendance_version_conflicts`로 따로 세며 k6의 `http_req_failed`에서는 제외한다. 따라서 요약의 `failed`는 5xx·기타 4xx·네트워크 오류만 뜻한다. 대시보드의 5xx 비율에는 원래 409가 들어가지 않는다.
+
+## 스모크 실행 결과 (2026-12-18, 판정 근거가 아니다)
+
+스크립트가 끝까지 도는지만 본 짧은 실행이다. 계획서 8절 표에 쓰지 않는다.
+
+- S1 (VU 1·5, 30초씩): 367건 전부 2xx, 출결 저장 154건 충돌 없음, 풀 최대 5.
+- S2 (100초): 업로드 미리보기 14·확정 16건 모두 200, 풀 최대 10(한도). 출결 저장 409가 59건 났다(VU 10이 반 7개를 나눠 씀).
+- S3 (정지 40초 후 30초간): 정지 약 10초 뒤 503이 나오기 시작했고, 503은 DB 재시작 후에도 PostgreSQL이 healthy가 될 때까지(약 25초) 이어졌다가 멈췄다. `DATABASE_UNAVAILABLE`만 오르고 `academy_db_pool_timeouts_total`은 0이어서 "DB 장애"와 "풀 포화"가 지표로 구분된다.
 
 ## 기록
 

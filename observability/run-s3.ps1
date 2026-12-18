@@ -31,6 +31,7 @@ if ($LASTEXITCODE -ne 0) { throw 'k6 image build failed.' }
 
 $k6 = Start-Process -FilePath docker -PassThru -NoNewWindow -ArgumentList @(
     'compose', '-f', $compose, '--profile', 'k6', 'run', '--rm', 'k6', 'run', '/scripts/s3-db-outage.js')
+$null = $k6.Handle  # without this, Windows PowerShell 5.1 reports ExitCode as empty after WaitForExit
 Write-Host "[$(Stamp)] k6 started (pid $($k6.Id))"
 
 Start-Sleep -Seconds ($SetupGraceSeconds + $StopAfterSeconds)

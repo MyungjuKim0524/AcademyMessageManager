@@ -11,6 +11,11 @@ import http from 'k6/http';
 import { check, fail, sleep } from 'k6';
 import { Counter } from 'k6/metrics';
 
+// 409 (VERSION_CONFLICT on a shared lesson, an upload confirm that lost the race) is the system
+// working as designed, counted separately below; keep it out of http_req_failed so that metric
+// still means "something broke" (5xx, 4xx other than 409, network errors).
+http.setResponseCallback(http.expectedStatuses({ min: 200, max: 299 }, 409));
+
 export const BASE_URL = (__ENV.BASE_URL || 'http://host.docker.internal:8000').replace(/\/$/, '');
 const SESSION_COOKIE = __ENV.SESSION_COOKIE || 'academy_session';
 const CSRF_COOKIE = __ENV.CSRF_COOKIE || 'academy_csrf';
