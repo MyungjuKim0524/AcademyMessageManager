@@ -78,7 +78,7 @@ k6는 로그인을 한 번만 한다(IP당 20회 로그인 제한에 걸리지 �
 
 ## 기록
 
-- **실행이 끝날 때마다 바로** 기록한다. 12-19에 Docker 데이터 디스크가 손상되어 volume에만 있던 3일차 측정 결과를 잃었다([장애 기록](../docs/troubleshooting/docker-data-disk-corruption-2026-12.md)).
+- **실행이 끝날 때마다 바로** 기록한다. 12-18 3일차 측정 중 PC가 멈춘 뒤 Docker 데이터 디스크가 손상되어 Prometheus 지표를 잃었고, k6 로그는 임시 폴더에 우연히 남았다([장애 기록](../docs/troubleshooting/docker-data-disk-corruption-2026-12.md)).
   1. 실행마다 터미널에 한 줄 요약이 나오고, k6 전체 요약 JSON은 named volume `academy_observability_k6_results`에 쌓인다. 끝나자마자 호스트로 복사한다.
      ```powershell
      .\observability\export-k6-results.ps1     # → .dev-data\k6-results\<시각>\ (Git 제외)
