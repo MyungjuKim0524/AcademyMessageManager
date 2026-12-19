@@ -22,6 +22,10 @@ $env:ACADEMY_DB_TEST_MODE = '0'
 $encodedPassword = [uri]::EscapeDataString($passwordEntry.Substring('POSTGRES_PASSWORD='.Length))
 $env:ACADEMY_DATABASE_URL = "postgresql+psycopg://academy_dev:$encodedPassword@127.0.0.1:55431/academy_learningops_dev"
 
+# AGENTS.md section 4: back up before a Migration touches the development database. Done here so it
+# cannot be forgotten; if the backup fails (it is verified), the Migration is not applied.
+& (Join-Path $PSScriptRoot 'backup-dev-db.ps1') -Label before_migration
+
 Push-Location $backend
 try {
     Write-Host 'Current revision:'

@@ -3,6 +3,9 @@ $root = Split-Path -Parent $PSScriptRoot
 $backend = Join-Path $root 'backend'
 $container = 'academy-learningops-postgres-dev'
 
+# Free space on Docker's drive and the age of the newest DB dump. Warning only: it never blocks startup.
+& (Join-Path $PSScriptRoot 'check-dev-environment.ps1') -WarnOnly
+
 $inspectOutput = docker inspect $container
 if ($LASTEXITCODE -ne 0) { throw 'Development PostgreSQL container is unavailable.' }
 $inspect = ($inspectOutput | ConvertFrom-Json)[0]
