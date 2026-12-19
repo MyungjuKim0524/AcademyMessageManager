@@ -198,8 +198,8 @@ containerd: failed to load plugin ... error="invalid database"
 | 위 규칙을 개발 가이드에 적는다 | 지식이 개인에게만 있음 | **적용됨** — `docs/DEVELOPMENT_GUIDE.md` |
 | 드라이브를 교체하거나 분리하기 전에 Docker Desktop을 종료한다 | 사용 중 디스크 분리로 인한 손상 | 개발 가이드에 규칙만 추가. 강제 수단 없음 |
 | 중요한 volume은 주기적으로 `docker run --rm -v ...`로 tar 백업한다 | 단일 vhdx 의존 | 미적용 — 개발 DB는 덤프로 대체. 관측 volume은 내보내기 스크립트로 대체 |
-| 정지를 일으킨 예전 microSD 리더(`SMI USB DISK`, E:)를 쓰지 않고 분리해 둔다. 필요할 때만 연결하고, 연결한 채 Docker 데이터나 측정을 두지 않는다 | 4.3절에서 확인한 직접 원인 장치 | **사용자가 적용 예정**(2026-12-19 확인 시점에는 아직 연결됨). 분리 여부는 `Get-CimInstance Win32_DiskDrive`에 `SMI USB DISK`가 없는지로 확인한다 |
-| 현재 SSD(D:)에서도 USB 선택적 절전을 끈다(전원 구성 `powercfg`, 장치 관리자) | 같은 유형의 전원 복귀 실패. 현재 SSD에서는 재현된 적이 없어 **예방 수준** | **사용자가 적용 예정**(확인 시점에는 AC·DC 모두 "사용 가능"). Windows 설정이라 저장소에서 강제할 수 없다. 방법과 확인 명령은 [개발 가이드 2절](../DEVELOPMENT_GUIDE.md) |
+| 정지를 일으킨 예전 microSD 리더(`SMI USB DISK`, E:)를 쓰지 않고 분리해 둔다. 필요할 때만 연결하고, 연결한 채 Docker 데이터나 측정을 두지 않는다 | 4.3절에서 확인한 직접 원인 장치 | **적용됨**(2026-12-19, 사용자가 분리). `Get-CimInstance Win32_DiskDrive`와 장치 목록에 `SMI USB DISK`(`VID_090C`)가 없음을 확인했다 |
+| 현재 SSD(D:)에서도 USB 선택적 절전을 끈다(전원 구성 `powercfg`, 장치 관리자) | 같은 유형의 전원 복귀 실패. 현재 SSD에서는 재현된 적이 없어 **예방 수준** | **적용됨**(2026-12-19, 균형 조정 전원 구성의 AC·DC 모두 색인 `0` = 사용 안 함을 `powercfg /q`로 확인. 적용 전에는 둘 다 `1`). 이 PC의 Windows 설정이라 저장소에서 강제할 수 없고 전원 구성을 바꾸면 다시 확인해야 한다. 방법은 [개발 가이드 2절](../DEVELOPMENT_GUIDE.md) |
 | 장시간 측정 중에는 PC 절전을 막고, 측정 전에 위 두 항목을 확인한다 | 사람이 지켜보지 않는 측정 중의 정지 | 개발 가이드·`observability/README.md`에 규칙만 추가. 강제 수단 없음 |
 | 비정상 재부팅 뒤에는 Docker를 다시 켜기 전에 `Kernel-Power 41`·버그체크 기록을 확인하고, 먼저 `docker_data.vhdx`를 복사해 둔다 | 손상 가능성이 있는 디스크를 바로 다시 쓰는 일 | 미적용 — 이 문서에만 기록 |
 
