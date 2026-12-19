@@ -78,11 +78,12 @@ k6는 로그인을 한 번만 한다(IP당 20회 로그인 제한에 걸리지 �
 
 ## 기록
 
-- 실행마다 터미널에 한 줄 요약이 나오고, k6 전체 요약 JSON은 named volume `academy_observability_k6_results`에 쌓인다.
-  ```powershell
-  docker run --rm -v academy_observability_k6_results:/r:ro alpine ls /r
-  docker run --rm -v academy_observability_k6_results:/r:ro alpine cat /r/<파일명>
-  ```
+- **실행이 끝날 때마다 바로** 기록한다. 12-18 3일차 측정 중 PC가 멈춘 뒤 Docker 데이터 디스크가 손상되어 Prometheus 지표를 잃었고, k6 로그는 임시 폴더에 우연히 남았다([장애 기록](../docs/troubleshooting/docker-data-disk-corruption-2026-12.md)).
+  1. 실행마다 터미널에 한 줄 요약이 나오고, k6 전체 요약 JSON은 named volume `academy_observability_k6_results`에 쌓인다. 끝나자마자 호스트로 복사한다.
+     ```powershell
+     .\observability\export-k6-results.ps1     # → .dev-data\k6-results\<시각>\ (Git 제외)
+     ```
+  2. [docs/experiments/observability-results.md](../docs/experiments/observability-results.md)의 표에 그 실행의 행을 추가한다.
 - 계획서 8절 표(RPS·p50·p95·p99·5xx·풀 최대·풀 타임아웃)는 **대시보드 값**으로 채우고, k6 요약은 교차 확인용이다.
 - 시나리오마다 두 번 적는다: 로그만 보고 내린 판단, 대시보드를 보고 내린 판단.
 - 히스토그램 버킷이 거칠어서(0.025~15초 10개) p95·p99는 근사값이다. 계획서 9절 기준(300ms, 1초)은 버킷 경계 근처이므로 해석할 때 이 점을 적는다.

@@ -23,6 +23,8 @@ pip·npm·Ruff·pytest 캐시, coverage, 임시 파일은 프로젝트 안의 `.
 
 - 이미 정상 동작하는 가상환경(`backend/.venv`)과 `node_modules`는 다시 설치하지 않는다.
 - Docker 컨테이너·볼륨·디스크 이미지는 검증 작업 중에 옮기거나 지우거나 초기화하지 않는다. Docker 데이터 위치는 각자의 PC 설정을 따른다.
+- Docker 데이터가 있는 드라이브의 **여유 공간을 유지한다.** `docker_data.vhdx`는 쓰는 만큼 커지는 파일이라, 호스트 드라이브가 가득 차면 안의 파일시스템이 손상되어 DB 볼륨이 통째로 사라질 수 있다([2026-12-19 장애 기록](troubleshooting/docker-data-disk-corruption-2026-12.md)). `.\scripts\check-dev-environment.ps1`이 여유 공간(기본 경고 100GB, 위험 30GB)과 최신 개발 DB 덤프의 경과일(기본 7일)을 점검하고, `start-fastapi.ps1`이 시작할 때 자동으로 경고한다.
+- 드라이브를 교체하거나 분리하거나 PC를 오래 절전에 두기 전에 **Docker Desktop을 먼저 종료한다.**
 
 ## 3. 로컬 DB와 실행
 
@@ -51,7 +53,8 @@ Remove-Item Env:ACADEMY_DEV_DB_PASSWORD, Env:ACADEMY_TEST_DB_PASSWORD
 - 멈출 때는 `docker compose -f compose.postgres-test.yml stop`을 쓴다. `stop`은 볼륨을 지우지 않는다.
 
 ```powershell
-.\scripts\migrate-dev-db.ps1    # 개발 DB에 Alembic Migration 적용(사전 백업 권장)
+.\scripts\backup-dev-db.ps1     # 개발 DB 덤프 → data/backups/(Git 제외). 무결성·내용을 검증하고, auto 덤프는 최근 8개만 남김
+.\scripts\migrate-dev-db.ps1    # 개발 DB에 Alembic Migration 적용(먼저 검증된 백업을 자동으로 만들고, 실패하면 적용하지 않음)
 .\scripts\bootstrap-admin.ps1   # 최초 관리자 생성(ACADEMY_BOOTSTRAP_EMAIL·PASSWORD를 현재 세션에만 설정)
 .\scripts\start-fastapi.ps1     # FastAPI 127.0.0.1:8000
 .\scripts\start-frontend.ps1    # React(Vite) 127.0.0.1:5173, /api는 FastAPI로 proxy
@@ -60,7 +63,8 @@ Remove-Item Env:ACADEMY_DEV_DB_PASSWORD, Env:ACADEMY_TEST_DB_PASSWORD
 - 각 스크립트는 개발 DB 컨테이너의 라벨·포트를 확인한 뒤에만 실행되고, DB 비밀번호를 출력하지 않는다.
 - `start-fastapi.ps1`은 시작 전에 사전 점검(`backend/scripts/auth_preflight.py`)을 한다. 점검 항목은 DB 정체, **Alembic revision이 코드의 head와 같은지**, 활성 관리자 존재다.
   - 새 Migration을 받은 뒤 `migrate-dev-db.ps1`을 실행하지 않으면 "Alembic head … is not applied" 오류로 멈춘다.
-  - 개발 DB에는 Migration을 자동으로 적용하지 않는다. 적용 전에 백업한다(`docs/DEVELOPMENT_HISTORY.md` 3절 "개발 DB Migration 011 적용" 사례).
+  - 개발 DB에는 Migration을 자동으로 적용하지 않는다. 적용 전 백업은 `migrate-dev-db.ps1`이 자동으로 만든다(`docs/DEVELOPMENT_HISTORY.md` 3절 "개발 DB Migration 011 적용" 사례).
+- 개발 DB 덤프는 **주 1회 이상** 직접 만든다(`.\scripts\backup-dev-db.ps1`). 개발 DB가 Docker 볼륨 한 곳에만 있어, 2026-12-19에 최신 덤프(11-21)보다 새로운 변경분을 모두 잃었다.
 
 ## 4. 테스트
 
