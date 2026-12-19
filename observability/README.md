@@ -29,6 +29,15 @@ docker start academy-learningops-postgres-test               # 이미 떠 있으
 
 `with-test-db.ps1`은 컨테이너가 **격리 테스트 DB**(라벨 `isolated-test`, `127.0.0.1:55432`)가 맞는지 확인하고, 아니면 멈춘다. 개발 DB(55431)는 쓰지 않는다. 실험 중에는 다른 에이전트가 55432를 쓰지 않아야 한다.
 
+## 측정 전 점검 (2026-12-19 장애 이후)
+
+1시간 가까이 사람이 지켜보지 않고 도는 실행이라, 시작 전에 아래를 확인한다([장애 기록](../docs/troubleshooting/docker-data-disk-corruption-2026-12.md) 4.3절).
+
+- 예전 microSD 리더(`SMI USB DISK`, E:)를 분리했다.
+- USB 선택적 절전을 껐다([개발 가이드 2절](../docs/DEVELOPMENT_GUIDE.md)).
+- `.\scripts\check-dev-environment.ps1`이 OK이다(Docker 드라이브 여유 공간).
+- 측정 중 PC가 절전에 들어가지 않는다(`powercfg /change standby-timeout-ac 0`, 끝나면 원래 값으로 되돌린다).
+
 ## 순서
 
 ```powershell
