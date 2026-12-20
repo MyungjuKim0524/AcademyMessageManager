@@ -1,7 +1,10 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('api', 'seed-e2e', 'seed-benchmark', 'check-benchmark')]
-    [string]$Task
+    [string]$Task,
+    # seed-benchmark / check-benchmark only: plan size (docs/BENCHMARK.md section 10). 0 = default 60 / 5.
+    [int]$Students = 0,
+    [int]$Classes = 0
 )
 # Runs one backend task against the ISOLATED TEST database (127.0.0.1:55432) for the observability
 # experiment. Like scripts/start-fastapi.ps1 it reads the database credential from the running
@@ -12,7 +15,11 @@ param(
 #   seed-e2e         migrate + TRUNCATE every table + synthetic staff/classes/lessons (needs ACADEMY_E2E_PASSWORD)
 #   seed-benchmark   the 60 benchmark students (the five classes must exist: prepare-benchmark-classes.js)
 #   check-benchmark  read-only verification of the above
+#   (both: -Students N -Classes C for a larger plan; those classes must exist too)
 $ErrorActionPreference = 'Stop'
+$planArgs = @()
+if ($Students -gt 0) { $planArgs += @('--students', $Students) }
+if ($Classes -gt 0) { $planArgs += @('--classes', $Classes) }
 $root = Split-Path -Parent $PSScriptRoot
 $backend = Join-Path $root 'backend'
 $container = 'academy-learningops-postgres-test'
@@ -66,11 +73,11 @@ try {
         'seed-benchmark' {
             $env:ACADEMY_SEED_BENCHMARK = '1'
             $env:ACADEMY_SEED_TARGET_HOST = '127.0.0.1'
-            & $python scripts\seed_benchmark.py
+            & $python scripts\seed_benchmark.py @planArgs
         }
         'check-benchmark' {
             $env:ACADEMY_SEED_TARGET_HOST = '127.0.0.1'
-            & $python scripts\seed_benchmark.py --check
+            & $python scripts\seed_benchmark.py --check @planArgs
         }
     }
     if ($LASTEXITCODE -ne 0) { throw "Task '$Task' failed (exit $LASTEXITCODE)." }
