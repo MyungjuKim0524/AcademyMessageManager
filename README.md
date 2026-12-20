@@ -205,7 +205,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |
 | v2.1 계획·증빙 | [v2.1 문서 인덱스](docs/plans/v2.1-v3.0/00_README.md) · [시연 절차와 남은 항목](docs/plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md) |
-| 업무 자동화 실측 | [BENCHMARK](docs/BENCHMARK.md) |
+| 업무 시간·서버 처리 시간·조작 단계 수 | [BENCHMARK](docs/BENCHMARK.md) · [관측성 실험](docs/experiments/observability-results.md) |
 | 기술적 문제 해결·검증 | [기술 검증 인덱스](docs/troubleshooting/README.md) · [docs/reviews/](docs/reviews/) |
 | 배포·운영 | [보안 배포 설정 가이드](docs/deployment/phase11_5_security_deployment_guide.md) · [Neon 가이드](docs/deployment/phase11_5_a_neon_guide.md) |
 | 단계별 작업 기록 | [docs/archive/](docs/archive/README.md)(Phase 1~11, Java 시절 문서) |
