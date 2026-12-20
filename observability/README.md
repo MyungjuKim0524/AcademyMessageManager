@@ -37,6 +37,7 @@ docker start academy-learningops-postgres-test               # 이미 떠 있으
 - USB 선택적 절전을 껐다([개발 가이드 2절](../docs/DEVELOPMENT_GUIDE.md)).
 - `.\scripts\check-dev-environment.ps1`이 OK이다(Docker 드라이브 여유 공간).
 - 측정 중 PC가 절전에 들어가지 않는다(`powercfg /change standby-timeout-ac 0`, 끝나면 원래 값으로 되돌린다).
+- **노트북은 충전기를 연결하고 충전량이 50% 이상이다.** 2026-12-20 재측정에서 충전기 없이 시작해 배터리 위험 수준으로 PC가 절전에 들어갔고, 그 구간이 무효가 됐다. 위 절전 시간 설정은 AC 기준이라 배터리 방전에는 소용없다. 6회 드라이버는 시작 전·실행마다 이를 확인하고, 아니면 멈춘다(실행 도중은 끊을 수 없다). 측정 중에도 `host-cpu.tsv`의 `batStatus`(1=방전, 2=AC)를 본다.
 
 ## 순서
 

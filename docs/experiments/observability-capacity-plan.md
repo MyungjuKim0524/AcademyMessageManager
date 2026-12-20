@@ -1,7 +1,7 @@
 # 관측성 용량 실험 계획 — Prometheus + Grafana (로컬)
 
-상태: **초안 · 미승인** · 작성 2026-12-18 · 예상 3 작업일
-관련: [ADR A16](../plans/v2.1-v3.0/03_ARCHITECTURE_ADR.md) · [조건부 v3.0](../plans/v2.1-v3.0/06_V30_CONDITIONAL.md) · [A16 메모 초안](observability-a16-memo-draft.md)
+상태: **승인 · 실행 완료(2026-12-21, 판정 Gap 없음)** · 작성 2026-12-18 · 예상 3 작업일
+관련: [ADR A16](../plans/v2.1-v3.0/03_ARCHITECTURE_ADR.md) · [조건부 v3.0](../plans/v2.1-v3.0/06_V30_CONDITIONAL.md) · [A16 메모 초안](observability-a16-memo-draft.md) · [측정 기록과 판정](observability-results.md)
 
 ## 1. 이 실험의 위치
 

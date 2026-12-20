@@ -132,6 +132,25 @@ docker stop academy-learningops-postgres-test
 - 시드와 서버는 "오늘"을 한국 날짜(`app.clock.business_today()`)로 정하므로, E2E 브라우저도 `playwright.config.ts`의 `timezoneId: 'Asia/Seoul'`로 실행한다. UTC 러너에서 한국 시간 00~09시에 분석 화면 기간이 하루 모자라는 문제를 막기 위해서다.
 - 첫 실행에서 겪은 문제와 해결은 [v2.1 E2E 첫 실행 기록](troubleshooting/v2.1-e2e-first-run.md)에 있다.
 
+**관측성 측정(로컬 전용, 선택)**
+- `ACADEMY_METRICS_ENABLED=1`일 때만 API가 `GET /metrics`(Prometheus 텍스트 형식)를 연다. 이 경로는 OpenAPI에 나타나지 않는다.
+- 기본값은 꺼짐이다. 운영 설정(`ACADEMY_DB_MODE=production`)에서 켜면 시작을 거부하고, Render에는 설정하지 않는다.
+- 인증이 없으므로 로컬 실험에만 쓴다. 지표는 프로세스 단위라 워커 1개 기준이다.
+- 측정은 격리 테스트 DB에서만 한다. 시드가 모든 테이블을 `TRUNCATE`한다.
+
+```powershell
+. .\scripts\use-d-drive-dev-env.ps1
+$env:ACADEMY_E2E_PASSWORD = '<12자 이상 합성 비밀번호>'        # 현재 세션에만
+.\observability\with-test-db.ps1 -Task seed-e2e                 # 테스트 DB 비밀번호: ACADEMY_TEST_DB_PASSWORD가 없으면 컨테이너 값을 쓴다
+.\observability\with-test-db.ps1 -Task api                      # 창 A: uvicorn 워커 1, ACADEMY_METRICS_ENABLED=1
+docker compose -f compose.observability.yml up -d --build       # 창 B: Prometheus 127.0.0.1:9090, Grafana 127.0.0.1:3000
+# 정리: 창 A 종료, 컨테이너는 stop만(down -v 금지)
+```
+
+- k6 시나리오(S1~S3), 측정 전 점검(전원·SD 리더·Docker 드라이브), 결과 내보내기는 [observability/README.md](../observability/README.md)를 따른다.
+- 이 PC의 Docker Desktop은 D: 경로 바인드 마운트를 빈 폴더로 보여 준다. 그래서 설정은 이미지에 넣고, 데이터는 named volume에 둔다.
+- 2026-12-21 측정 결과와 판정은 [observability-results.md](experiments/observability-results.md)에 있다.
+
 **CI(GitHub Actions, `.github/workflows/ci.yml`)** 는 `main` push와 모든 PR에서 job 3개를 실행한다. 운영 DB·운영 비밀값은 쓰지 않는다.
 
 | Job | 내용 |
