@@ -4,7 +4,7 @@
 
 상태: **v2.1.0 릴리스 완료(2026-11-30, G12·G13·G21 승인)** · 계획 기준일 2026-11-28 · 조건부 v3.0 미착수
 
-결과 증빙은 [`evidence/`](evidence/)에 있다: [Phase 12 기준선](evidence/phase12_baseline.md) · [Phase 13 분석 추적표](evidence/phase13_analytics_traceability.md) · [Phase 14 시연 절차와 남은 항목](evidence/phase14_demo_and_open_items.md). ADR 확정 결과는 [03 5절](03_ARCHITECTURE_ADR.md#5-v210-확정-결과-2026-11-30)에 있다.
+결과 증빙은 [`evidence/`](evidence/)에 있다: [Phase 12 기준선](evidence/phase12_baseline.md) · [Phase 13 분석 추적표](evidence/phase13_analytics_traceability.md) · [Phase 14 시연 절차와 남은 항목](evidence/phase14_demo_and_open_items.md). ADR 확정 결과는 [03 5절](03_ARCHITECTURE_ADR.md#5-v210-확정-결과-2026-11-30)에 있다. A16(운영 로그)을 검증한 로컬 관측성 용량 실험의 [측정 기록과 판정](../../experiments/observability-results.md)도 있다(2026-12-21, 판정 Gap 없음, v3.0 착수 근거 아님). 결과 요약은 03의 A16 메모에 있다.
 
 ## 에이전트 읽기 및 실행 순서
 
