@@ -176,7 +176,8 @@ describe('AnalyticsPage', () => {
     renderPage('/analytics?tab=grades&classroom=1&from=2026-10-01&to=2026-10-31')
 
     expect(await screen.findByText('관심 필요 학생 (학생별 최근 4회 기준)')).toBeInTheDocument()
-    expect(screen.getByText('2026-08-21 ~ 2026-11-20 기록에서 판단')).toBeInTheDocument()
+    // The card title is static; the window text and the list arrive with the watch-list response.
+    expect(await screen.findByText('2026-08-21 ~ 2026-11-20 기록에서 판단')).toBeInTheDocument()
     const item = screen.getByText('가상둘').closest('.ant-list-item') as HTMLElement
     expect(within(item).getByText('어휘: 최근 4회 중 3회 반 평균보다 15%p 이상 낮음')).toBeInTheDocument()
     expect(within(item).getByText('최근 4회 수업 중 결석·미응시 2회 (결석 1, 미응시 1)')).toBeInTheDocument()
