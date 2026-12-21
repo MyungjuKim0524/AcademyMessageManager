@@ -274,12 +274,12 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - 분석 화면의 `수업 목록 확인`·`평가 관리로 이동` 버튼에 Vitest 클릭 테스트 2개를 추가해 Vitest가 121 → 123개가 됐다(PR #23). 화면 코드는 바꾸지 않았다. 문서는 PR #24에서 이 시점에 맞춰 정리했다.
   - 로컬 `.venv`가 Dependabot 갱신 전 버전이어서 `openapi.json`이 고정 버전(FastAPI 0.168)의 생성 결과와 달랐다. 다시 생성하고, CI `Backend` job에 OpenAPI·ERD `--check` 단계를 추가해 생성 문서가 코드와 어긋나면 병합되지 않게 했다(PR #25).
   - 모듈형 모놀리스를 유지하고 MSA로 분리하지 않은 근거를 [ADR 0002](decisions/0002-modular-monolith.md)로 기록했다. 방향은 이전에 정해졌고 근거만 이때 정리했다. 비교는 구조에서 추론한 것이며 분리를 시도하거나 측정하지 않았다.
-- **관측성 실험과 측정(2026-12-18~21, PR #30~#36)**: ADR A16(운영 로그는 기존 구조화 로그로 충분)을 로컬에서 검증했다. v3.0 릴리스가 아니며 기능은 추가하지 않았다.
+- **관측성 실험과 측정(2026-12-18~21, PR #30~#38)**: ADR A16(운영 로그는 기존 구조화 로그로 충분)을 로컬에서 검증했다. v3.0 릴리스가 아니며 기능은 추가하지 않았다.
   - 실험 계획(PR #30), 요청·커넥션 풀 지표(PR #31), 로컬 Prometheus·Grafana·k6 구성(PR #32)을 추가했다. 지표는 `ACADEMY_METRICS_ENABLED=1`일 때만 켜지고 배포 실행 모드에서는 켤 수 없다(`backend/app/config.py`). `tests/test_metrics.py` 13개가 더해져 DB 없는 테스트가 198 → 211개가 됐다.
   - 3일차 측정 중 PC가 멈추고 Docker 데이터 디스크가 손상돼 지표와 DB를 잃었다. 원인 분석과 재발 방지는 [장애 기록](troubleshooting/docker-data-disk-corruption-2026-12.md)에 있다(PR #34·#35).
   - 재측정 결과 판정은 **Gap 없음**이다. 풀 포화와 DB 장애는 기존 로그의 `error_type`으로 구분됐고, 계획 단계의 "구분할 수 없다"는 가설은 틀렸다. A16을 유지하고 측정 근거를 ADR에 추가했다([측정 기록과 판정](experiments/observability-results.md), PR #36).
-  - 같은 환경에서 엑셀 미리보기·확정의 서버 처리 시간(60·300·1,000명)을 쟀고, Java와 웹의 조작 단계 수를 코드에서 셌다([BENCHMARK](BENCHMARK.md) 10·11절).
-  - PR #36 병합 뒤 `main` CI의 Frontend job에서 Vitest 1건이 실패했다(6절 표). 관심 학생 응답보다 먼저 기간 문구를 찾는 테스트의 타이밍 경합이었고, 200 ms 지연으로 재현한 뒤 테스트만 고쳤다(`fix/analytics-test-race` 브랜치). PR #22와 같은 유형이다.
+  - 같은 환경에서 엑셀 미리보기·확정의 서버 처리 시간(60·300·1,000명)을 쟀고, Java와 웹의 조작 단계 수를 코드에서 셌다([BENCHMARK](BENCHMARK.md) 10·11절). 서버 처리 시간 측정(PR #38)에 가상 엑셀 생성 스크립트와 그 테스트(`tests/test_benchmark_workbook.py`, 16개 항목)가 더해져 DB 없는 테스트가 211 → 227개가 됐다.
+  - PR #36 병합 뒤 `main` CI의 Frontend job에서 Vitest 1건이 실패했다(6절 표). 관심 학생 응답보다 먼저 기간 문구를 찾는 테스트의 타이밍 경합이었고, 200 ms 지연으로 재현한 뒤 테스트만 고쳤다(PR #37). PR #22와 같은 유형이다.
 
 ## 4. Database Architecture
 
@@ -391,8 +391,9 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | `main` CI(`9b8b679`): Backend 단위 · PostgreSQL 통합 · Vitest · E2E | 193 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 새 `--check` 단계(OpenAPI·ERD)도 통과 | 2026-12-17 (PR #25 병합 후, 3개 job 성공) |
 | `main` CI(`c71dd3c`): 같은 4개 검사 | 193 PASS + 1 SKIP · **140 PASS + 1 FAIL** · 16 파일 123 PASS · 5/5 PASS | 2026-12-17 15:04 UTC(한국 12-18 00:04). PR #26(문서만 변경) 병합 후. 실패는 날짜 경계 때문이며 코드 변경과 무관. 이후 PR #28·#29로 해결(7절 "날짜 기준") |
 | `main` CI(`493c0ff`): 같은 4개 검사 | 198 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS. 날짜 경계로 실패하던 시간대(UTC 19시)에서 전부 통과 | 2026-12-17 19:07 UTC(한국 12-18 04:07). PR #29 병합 후. 단위 198은 `tests/test_clock.py` 5개 추가분 |
-| `main` CI(`c5b4d00`): 같은 4개 검사 | 211 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS | 2026-12-19 (PR #35 병합 후, 3개 job 성공). 단위 211은 `tests/test_metrics.py` 13개 추가분(PR #31). README 테스트 표의 기준 |
-| `main` CI(`6369321`): 같은 4개 검사 | 211 PASS + 1 SKIP · 141 PASS · 16 파일 **122 PASS + 1 FAIL** · 5/5 PASS | 2026-12-20 22:48 UTC(한국 12-21 07:48). PR #36(문서만 변경) 병합 후. 같은 내용의 PR 실행은 통과했다. 실패는 `AnalyticsPage.test.tsx`의 타이밍 경합이며 제품 코드와 무관(3절 "관측성 실험과 측정") |
+| `main` CI(`c5b4d00`): 같은 4개 검사 | 211 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS | 2026-12-19 (PR #35 병합 후, 3개 job 성공). 단위 211은 `tests/test_metrics.py` 13개 추가분(PR #31). 이후 README 테스트 표는 `376cf59` 기준 |
+| `main` CI(`6369321`): 같은 4개 검사 | 211 PASS + 1 SKIP · 141 PASS · 16 파일 **122 PASS + 1 FAIL** · 5/5 PASS | 2026-12-20 22:48 UTC(한국 12-21 07:48). PR #36(문서만 변경) 병합 후. 같은 내용의 PR 실행은 통과했다. 실패는 `AnalyticsPage.test.tsx`의 타이밍 경합이며 제품 코드와 무관(3절 "관측성 실험과 측정"). PR #37로 수정 |
+| `main` CI(`376cf59`): 같은 4개 검사 | 227 PASS + 1 SKIP · 141 PASS · 16 파일 123 PASS · 5/5 PASS | 2026-12-21 (PR #37·#38 병합 후, 3개 job 성공). 단위 227은 `tests/test_benchmark_workbook.py` 16개 추가분(PR #38). README 테스트 표의 기준 |
 
 - v2.1부터는 PR과 `main` push마다 CI가 위 검사를 실행한다. 표의 날짜는 수치를 기록한 실행이며, 그 뒤의 PR도 같은 CI를 통과해야 병합된다(Ruleset, 3절 v2.1).
 
@@ -417,7 +418,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
 - 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사, ADR 0002, 병합 후 브랜치 자동 삭제 설정, 날짜 기준 통일(2026-12-13~18, PR #9~#29)
-- 관측성 실험(로컬 측정, 판정 Gap 없음, ADR A16 유지)과 개발 환경 장애 기록(2026-12-18~21, PR #30~#36)
+- 관측성 실험(로컬 측정, 판정 Gap 없음, ADR A16 유지)과 개발 환경 장애 기록, 서버 처리 시간 측정(2026-12-18~21, PR #30~#38)
 
 ### 부분 완료 또는 검증 필요
 
@@ -539,7 +540,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
 - 재현하지 않은 문제는 **(추정)**, 근거 문서가 없는 결정 이유는 **(기록 없음)**으로 표시한다.
   - FastAPI 선택 이유와 보강 관리 누락 원인은 2026-11-21 개발자 회고(`docs/ENGINEERING_RETROSPECTIVE.md` 1·9절)로 채웠다. 현재 "(기록 없음)" 항목은 없다.
 - Java 경로는 기존 저장소 태그 기준이다.
-- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-19 `main` CI(`c5b4d00`) 기준으로는 211(+1 skip)·141·123이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
+- 웹 버전 테스트 수치는 **실행해서 통과한 테스트 수**다. 백엔드 DB 없는 테스트 166, PostgreSQL 통합 141, Vitest 16파일 121이다(실행일은 9.8절 표). 2026-12-21 `main` CI(`376cf59`) 기준으로는 227(+1 skip)·141·123이다(6절 표). 정의된 개수·실행 결과·커버리지를 어떻게 구분했는지는 9.8절에 있다.
 
 ### 9.0 구현 대응표
 
@@ -736,7 +737,7 @@ MMS는 이미지 등 멀티미디어 발송 요구사항이 확인될 때만 추
   | **141** | 백엔드 PostgreSQL 통합 테스트(`pytest -m postgres`, 격리 테스트 DB) 141개 실행, 141 PASS / 0 FAIL / 0 SKIP | 2026-11-21, 11-4-B 최종 백엔드 변경 뒤 전체 회귀. 이후 앱 코드 변경은 404 응답 처리(2026-11-25, DB와 무관한 라우팅 오류 처리기)뿐이고 PostgreSQL 테스트는 재실행하지 않았다. 개수 141은 2026-11-25에도 같다 |
   | **121** | 프론트엔드 Vitest 테스트 121개(16개 파일) 실행, 121 PASS | 2026-11-25, 6절 표 참고 |
 
-  - 위 표는 2026-11-25 기준이다. 이후 `main` CI 결과는 6절 표에 있다(2026-12-19 `c5b4d00`: 백엔드 단위 211 + 1 skip, PostgreSQL 통합 141, Vitest 123).
+  - 위 표는 2026-11-25 기준이다. 이후 `main` CI 결과는 6절 표에 있다(2026-12-21 `376cf59`: 백엔드 단위 227 + 1 skip, PostgreSQL 통합 141, Vitest 123).
   - pytest 수치는 **테스트 항목** 기준이다. 테스트 함수 229개 중 `@pytest.mark.parametrize`(18곳)로 펼쳐진 경우를 각각 1개로 센다. 백엔드 합계는 307개(= 166 + 141)다(2026-11-25 기준).
   - 그래서 Java의 `@Test` 개수와 셈의 단위가 같지 않다. 버전 간 숫자를 직접 비교해 "몇 배 늘었다"고 말하지 않는다.
 - **Trade-off**:
