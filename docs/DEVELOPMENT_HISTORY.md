@@ -46,7 +46,7 @@ Java 코드는 이 저장소에 포함하지 않는다(`.gitignore`의 `/src/`, 
 | 보강 신청 관리(Java v1.x: 화면에서 신청·완료·취소, 상태 규칙에는 승인 포함, 상태별 안내 문구) | **미이식**. `makeup_request` 테이블 모델만 있고 API·화면이 없다. 메시지는 결석일 때 고정 문장 하나만 넣는다 | `backend/app/modules/notifications/engine.py`(`MAKEUP_SENTENCE`), 9.9절 |
 | 발송 이력 전용 화면(`/deliveries`) | 미구현(Coming Soon 화면) | `frontend/src/app/router.tsx` |
 | Kafka 이벤트 | 미구현(보류) | 의존성·코드 없음. 보류 결정은 `docs/archive/phases/phase6-event-architecture-design.md` |
-| AI 기능 | 미구현(향후 검토, 범위 미정) | 8절, `docs/ENGINEERING_RETROSPECTIVE.md` 1절 |
+| AI 기능 | **제외**(2026-11-28, 학생 개인정보 보호) | 8절, `docs/plans/v2.1-v3.0/00_README.md` "AI 범위 제외 결정" |
 
 React 메뉴(`frontend/src/layout/AppLayout.tsx`):
 - 대시보드
@@ -224,7 +224,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - `.gitignore` 보완: DB 덤프 패턴, Java `/src/`·`/pom.xml`·`/scripts/start-backend.ps1` 제외
   - README·`backend/README.md`에서 Java 빌드 설명 정리
   - `scripts/run-postgres-integration.ps1`·`scripts/verify-all.ps1`에서 Maven 단계 제거
-  - GitHub 업로드는 아직 하지 않았다.
+  - 이 단계에서는 GitHub에 올리지 않았다. 업로드는 같은 날 `v2.0.0`으로 했다(7절).
 - **개발 DB Migration 011 적용**(2026-11-21)
   - 원인: `scripts/start-fastapi.ps1`의 사전 점검이 "head 011 미적용(현재 010)"으로 실행을 막았다. 011은 그동안 테스트 DB에만 적용되어 있었다.
   - 처리: 백업(`data/backups/academy_learningops_dev_before_011_20261121.dump`, Git 제외)을 만든 뒤 `scripts/migrate-dev-db.ps1`로 개발 DB에만 적용했다.
@@ -274,12 +274,13 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - 분석 화면의 `수업 목록 확인`·`평가 관리로 이동` 버튼에 Vitest 클릭 테스트 2개를 추가해 Vitest가 121 → 123개가 됐다(PR #23). 화면 코드는 바꾸지 않았다. 문서는 PR #24에서 이 시점에 맞춰 정리했다.
   - 로컬 `.venv`가 Dependabot 갱신 전 버전이어서 `openapi.json`이 고정 버전(FastAPI 0.168)의 생성 결과와 달랐다. 다시 생성하고, CI `Backend` job에 OpenAPI·ERD `--check` 단계를 추가해 생성 문서가 코드와 어긋나면 병합되지 않게 했다(PR #25).
   - 모듈형 모놀리스를 유지하고 MSA로 분리하지 않은 근거를 [ADR 0002](decisions/0002-modular-monolith.md)로 기록했다. 방향은 이전에 정해졌고 근거만 이때 정리했다. 비교는 구조에서 추론한 것이며 분리를 시도하거나 측정하지 않았다.
-- **관측성 실험과 측정(2026-12-18~21, PR #30~#38)**: ADR A16(운영 로그는 기존 구조화 로그로 충분)을 로컬에서 검증했다. v3.0 릴리스가 아니며 기능은 추가하지 않았다.
+- **관측성 실험과 측정(2026-12-18~21, PR #30~#39·#42)**: ADR A16(운영 로그는 기존 구조화 로그로 충분)을 로컬에서 검증했다. v3.0 릴리스가 아니며 기능은 추가하지 않았다.
   - 실험 계획(PR #30), 요청·커넥션 풀 지표(PR #31), 로컬 Prometheus·Grafana·k6 구성(PR #32)을 추가했다. 지표는 `ACADEMY_METRICS_ENABLED=1`일 때만 켜지고 배포 실행 모드에서는 켤 수 없다(`backend/app/config.py`). `tests/test_metrics.py` 13개가 더해져 DB 없는 테스트가 198 → 211개가 됐다.
   - 3일차 측정 중 PC가 멈추고 Docker 데이터 디스크가 손상돼 지표와 DB를 잃었다. 원인 분석과 재발 방지는 [장애 기록](troubleshooting/docker-data-disk-corruption-2026-12.md)에 있다(PR #34·#35).
   - 재측정 결과 판정은 **Gap 없음**이다. 풀 포화와 DB 장애는 기존 로그의 `error_type`으로 구분됐고, 계획 단계의 "구분할 수 없다"는 가설은 틀렸다. A16을 유지하고 측정 근거를 ADR에 추가했다([측정 기록과 판정](experiments/observability-results.md), PR #36).
-  - 같은 환경에서 엑셀 미리보기·확정의 서버 처리 시간(60·300·1,000명)을 쟀고, Java와 웹의 조작 단계 수를 코드에서 셌다([BENCHMARK](BENCHMARK.md) 10·11절). 서버 처리 시간 측정(PR #38)에 가상 엑셀 생성 스크립트와 그 테스트(`tests/test_benchmark_workbook.py`, 16개 항목)가 더해져 DB 없는 테스트가 211 → 227개가 됐다.
+  - 같은 환경에서 엑셀 미리보기·확정의 서버 처리 시간(60·300·1,000명)을 쟀고, Java와 웹의 조작 단계 수를 코드에서 셌다([BENCHMARK](BENCHMARK.md) 10·11절, 단계 수는 PR #39). 서버 처리 시간 측정(PR #38)에 가상 엑셀 생성 스크립트와 그 테스트(`tests/test_benchmark_workbook.py`, 16개 항목)가 더해져 DB 없는 테스트가 211 → 227개가 됐다.
   - PR #36 병합 뒤 `main` CI의 Frontend job에서 Vitest 1건이 실패했다(6절 표). 관심 학생 응답보다 먼저 기간 문구를 찾는 테스트의 타이밍 경합이었고, 200 ms 지연으로 재현한 뒤 테스트만 고쳤다(PR #37). PR #22와 같은 유형이다.
+  - 판정에 따라 조건부 v3.0은 착수하지 않고 보류했다(PR #42, 8절). 백업·복구 검증은 릴리스가 아니라 필요할 때 복원 리허설·런북 문서로 다룬다.
 
 ## 4. Database Architecture
 
@@ -418,7 +419,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - v2.1.0 릴리스(2026-11-30): GitHub Actions CI(Backend·Frontend·E2E), 학습 분석 재사용 증빙(R12~R14), Playwright 핵심 E2E 5건
 - 릴리스 후 CI 보강과 `main` Ruleset 적용(2026-12-12, PR #8)
 - 에이전트 공통 규칙(`AGENTS.md`)과 Dependabot 의존성 관리, 주요 의존성 갱신, 분석 화면 버튼 테스트 보강, 생성 문서(API·ERD) 최신 여부 CI 검사, ADR 0002, 병합 후 브랜치 자동 삭제 설정, 날짜 기준 통일(2026-12-13~18, PR #9~#29)
-- 관측성 실험(로컬 측정, 판정 Gap 없음, ADR A16 유지)과 개발 환경 장애 기록, 서버 처리 시간 측정(2026-12-18~21, PR #30~#38)
+- 관측성 실험(로컬 측정, 판정 Gap 없음, ADR A16 유지)과 개발 환경 장애 기록, 서버 처리 시간 측정·조작 단계 수 비교, 조건부 v3.0 보류 결정(2026-12-18~21, PR #30~#39·#42)
 
 ### 부분 완료 또는 검증 필요
 
