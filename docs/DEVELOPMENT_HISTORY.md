@@ -451,7 +451,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 | ~~Phase 11-5~~ 배포 완료(2026-11-24) | GitHub 업로드(2026-11-21), 사용자가 직접 수행한 배포(Neon + Render + Vercel)와 배포 직후 점검(미확인 항목은 7절). **남은 것**: CI에 pip-audit·npm audit 추가 | `deployment/phase11_5_security_deployment_guide.md`, `deployment/phase11_5_a_neon_guide.md`, `phase11_4_release_readiness.md` 7~11절 |
 | 배포 이후 | 보강 신청 관리 웹 이식 여부 결정. 현재 릴리스에는 넣지 않고, 업무 안정화·배포 후 필요성과 구현 비용을 검토한다 | 9.9절, `ENGINEERING_RETROSPECTIVE.md` 9절 |
 | ~~v2.1~~ 릴리스 완료(2026-11-30) | CI, 학습 분석 재사용 증빙, 핵심 E2E. 남은 항목은 시연 절차 문서에 있다 | `plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md` |
-| 조건부 v3.0(미착수) | 운영에서 재현된 Gap 하나만 해결한다. Gap·수용 기준·별도 승인이 없으면 착수하지 않는다 | `plans/v2.1-v3.0/06_V30_CONDITIONAL.md` |
+| 조건부 v3.0(보류, 2026-12-21) | 운영에서 재현된 Gap 하나만 해결한다. 관측성 실험에서 Gap이 재현되지 않아 착수하지 않기로 했다. Gap·수용 기준·별도 승인이 없으면 계속 보류한다 | `plans/v2.1-v3.0/06_V30_CONDITIONAL.md` |
 | 제외(2026-11-28) | **AI 기능**. 처음에는 FastAPI(Python)를 고른 이유 중 하나였으나, 학생 개인정보를 외부 AI API로 보내는 위험을 통제할 수 없어 범위에서 뺐다. 교사용 문제는 결정적 SQL/Python 지표로 해결한다 | `plans/v2.1-v3.0/00_README.md`, `ENGINEERING_RETROSPECTIVE.md` 1절 |
 | 미정 | 개발 DB 불변조건 읽기 전용 점검(승인 시). 빈 DB 001→011 재구성은 Phase 11-5-B에서 완료 | `phase11_3_integrity_remediation.md` 12~13절 |
 | 결정됨 | Java 레거시는 저장소에 포함하지 않음(2026-11-21). 기존 Java 저장소 태그가 이력의 근거 | 2·9절 |
