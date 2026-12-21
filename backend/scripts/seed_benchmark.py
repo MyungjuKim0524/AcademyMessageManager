@@ -23,6 +23,13 @@ existing e-mail is reported, never overwritten.
 Usage (from ``backend``, same shell setup as seed_demo.py, see the Neon guide):
     python scripts/seed_benchmark.py          # register, then verify
     python scripts/seed_benchmark.py --check  # read-only verification
+
+Larger data sets for the server processing-time benchmark (docs/BENCHMARK.md section 10):
+``--students N --classes C`` (default 60 / 5, the data set above). The first five classes are
+the ones above; more classes keep their 2:3 ratio of regular to exam-prep classes and are named
+"고1 토6-NN" / "가상NN고2 토6". They must exist as well (created through the API by the
+benchmark driver). Names keep two digits up to 99 students ("가상학생01"), four beyond
+("가상학생0001"). ``scripts/generate_benchmark_workbook.py`` writes the matching workbook.
 """
 
 import argparse
@@ -80,24 +87,51 @@ class BenchStudent:
     parent_email: str
 
 
-def plan() -> tuple[BenchStudent, ...]:
-    students = []
-    for index, class_name in enumerate(CLASS_NAMES):
+DEFAULT_STUDENTS = len(CLASS_NAMES) * STUDENTS_PER_CLASS  # 60
+MAX_CLASSES = 99  # class numbers keep two digits
+MAX_STUDENTS = 9_999  # student numbers keep four digits
+
+
+def class_names(count: int = len(CLASS_NAMES)) -> tuple[str, ...]:
+    """The five classes above first; beyond them the same 2:3 ratio of regular to exam-prep
+    classes ("고1 토6-06", "고1 토6-07", "가상08고2 토6", …). Every exam-prep class is named
+    after its own fictional school, as the upload derives the school from the name."""
+    if not 1 <= count <= MAX_CLASSES:
+        raise SeedError(f"--classes must be 1..{MAX_CLASSES}")
+    names = list(CLASS_NAMES[:count])
+    for no in range(len(CLASS_NAMES) + 1, count + 1):
+        regular = (no - 1) % len(CLASS_NAMES) < 2
+        names.append(f"고1 토6-{no:02d}" if regular else f"가상{no:02d}고2 토6")
+    return tuple(names)
+
+
+def plan(
+    students: int = DEFAULT_STUDENTS, classes: int = len(CLASS_NAMES)
+) -> tuple[BenchStudent, ...]:
+    """Students numbered class by class, spread evenly (the first classes take the remainder).
+    The default (60 / 5) is the original data set, unchanged."""
+    names = class_names(classes)
+    if not classes <= students <= MAX_STUDENTS:
+        raise SeedError(f"--students must be {classes}..{MAX_STUDENTS} for {classes} classes")
+    width = 2 if students <= 99 else 4
+    per_class, extra = divmod(students, classes)
+    planned, no = [], 0
+    for index, class_name in enumerate(names):
         class_type = class_type_of(class_name)
-        for offset in range(1, STUDENTS_PER_CLASS + 1):
-            no = index * STUDENTS_PER_CLASS + offset
-            students.append(
+        for _ in range(per_class + (index < extra)):
+            no += 1
+            planned.append(
                 BenchStudent(
                     no=no,
-                    name=f"가상학생{no:02d}",
+                    name=f"가상학생{no:0{width}d}",
                     class_name=class_name,
                     class_type=class_type,
                     school_name=school_of(class_name, class_type),
-                    parent_name=f"벤치보호자{no:02d}",
-                    parent_email=f"bench.parent{no:02d}@{EMAIL_DOMAIN}",
+                    parent_name=f"벤치보호자{no:0{width}d}",
+                    parent_email=f"bench.parent{no:0{width}d}@{EMAIL_DOMAIN}",
                 )
             )
-    return tuple(students)
+    return tuple(planned)
 
 
 STUDENTS = plan()
@@ -121,10 +155,10 @@ def _student_where(name: str, school: str | None):
     return (Student.name == name, func.coalesce(Student.school_name, "") == (school or ""))
 
 
-def find_classes(db) -> dict[str, Classroom]:
-    """The five benchmark classes, exactly by name and type. Never created here."""
+def find_classes(db, names: tuple[str, ...] = CLASS_NAMES) -> dict[str, Classroom]:
+    """The benchmark classes, exactly by name and type. Never created here."""
     found, problems = {}, []
-    for name in CLASS_NAMES:
+    for name in names:
         rows = list(db.scalars(select(Classroom).where(Classroom.name == name)))
         exact = [r for r in rows if r.class_type == class_type_of(name) and r.is_active]
         if len(exact) != 1:
@@ -154,12 +188,14 @@ def find_admin(db) -> StaffUser:
 
 
 # --------------------------------------------------------------------------- seeding
-def register(db, classes: dict[str, Classroom], admin: StaffUser) -> dict[str, int]:
+def register(
+    db, classes: dict[str, Classroom], admin: StaffUser, students: tuple[BenchStudent, ...] = ()
+) -> dict[str, int]:
     principal = Principal(admin.id, admin.email, "ADMIN", None, admin)  # type: ignore[arg-type]
     ops = LearningOpsService(db)
     request_id = str(uuid4())
     done = {"students": 0, "enrollments": 0, "emails_filled": 0, "emails_kept": 0}
-    for plan_row in STUDENTS:
+    for plan_row in students or STUDENTS:
         STEP["name"] = f"register {plan_row.name}"
         classroom = classes[plan_row.class_name]
         student = db.scalar(
@@ -203,15 +239,15 @@ def register(db, classes: dict[str, Classroom], admin: StaffUser) -> dict[str, i
 
 
 # --------------------------------------------------------------------------- verification
-def verify(db) -> tuple[list[str], list[str]]:
+def verify(db, students: tuple[BenchStudent, ...] = ()) -> tuple[list[str], list[str]]:
     """(problems, notes). Read-only."""
+    students = students or STUDENTS
     problems: list[str] = []
     notes: list[str] = []
-    classes = {
-        name: db.scalar(select(Classroom).where(Classroom.name == name)) for name in CLASS_NAMES
-    }
+    names = tuple(dict.fromkeys(s.class_name for s in students))
+    classes = {name: db.scalar(select(Classroom).where(Classroom.name == name)) for name in names}
     domains: dict[str, int] = {}
-    for row in STUDENTS:
+    for row in students:
         classroom = classes[row.class_name]
         student = db.scalar(select(Student).where(*_student_where(row.name, row.school_name)))
         if student is None or classroom is None:
@@ -283,8 +319,8 @@ def verify(db) -> tuple[list[str], list[str]]:
         problems.append("demo students were changed or enrolled in a benchmark class")
     db.rollback()
     print(
-        f"benchmark students={len(STUDENTS) - sum('not registered' in p for p in problems)}"
-        f"/{len(STUDENTS)}, e-mail domains={dict(sorted(domains.items()))}, "
+        f"benchmark students={len(students) - sum('not registered' in p for p in problems)}"
+        f"/{len(students)}, e-mail domains={dict(sorted(domains.items()))}, "
         f"demo students intact={len(present)}/{len(DEMO_STUDENTS)}"
     )
     return problems, notes
@@ -328,10 +364,14 @@ def check_connection_options(url) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Benchmark students for the upload workbook")
     parser.add_argument("--check", action="store_true", help="read-only verification only")
+    parser.add_argument("--students", type=int, default=DEFAULT_STUDENTS, help="default 60")
+    parser.add_argument("--classes", type=int, default=len(CLASS_NAMES), help="default 5")
     args = parser.parse_args(argv)
+    students = plan(args.students, args.classes)  # SeedError on an impossible size
 
     url = check_target(seeding=not args.check)
     print(f"target: {url.host} / {url.database} (mode {get_settings().db_mode})")
+    print(f"plan: {len(students)} students in {args.classes} classes")
     check_connection_options(url)
     engine = create_db_engine()
     try:
@@ -343,13 +383,13 @@ def main(argv: list[str] | None = None) -> int:
             check_schema(db)
             if not args.check:
                 STEP["name"] = "benchmark classes"
-                classes = find_classes(db)
+                classes = find_classes(db, class_names(args.classes))
                 STEP["name"] = "administrator"
                 admin = find_admin(db)
-                done = register(db, classes, admin)
+                done = register(db, classes, admin, students)
                 print("changes: " + ", ".join(f"{k}={v}" for k, v in done.items()))
             STEP["name"] = "verification"
-            problems, notes = verify(db)
+            problems, notes = verify(db, students)
     finally:
         engine.dispose()
     for note in notes:
