@@ -15,7 +15,7 @@ Java Swing 데스크톱 프로그램(v1.x)을 **FastAPI + React + PostgreSQL** �
 
 | 영역 | 한 일 | 근거 |
 |---|---|---|
-| **정합성·동시성** | 메시지 발송과 출결·성적 저장 사이의 경쟁 상태(TOCTOU) 등 4건 수정. 새 회귀 테스트 23건이 수정 전 실패 → 수정 후 통과 | [정합성 수정 보고서](docs/reviews/phase11_3_integrity_remediation.md) |
+| **정합성·동시성** | 메시지 발송과 출결·성적 저장 사이의 경쟁 상태(TOCTOU) 등 4건 수정. 발송 전에 원본 행을 잠그고 원본이 바뀌면 발송을 막으며, 멱등 키와 "메시지당 발송 성공 1회" 제약으로 같은 메시지의 중복 발송을 막음. 새 회귀 테스트 23건이 수정 전 실패 → 수정 후 통과 | [정합성 수정 보고서](docs/reviews/phase11_3_integrity_remediation.md) · [발송 코드](backend/app/modules/notifications/service.py) · [멱등·원본 변경 테스트](backend/tests/test_phase8_notifications_integration.py) |
 | **SQL 성능** | 반 단위 출결 쿼리 369.8 ms → 45.9 ms(`EXPLAIN ANALYZE`, 합성 출결 55,682행. API 전체 응답 시간이 아님) | [Phase 10 보고서 14절](docs/archive/phases/phase10-learning-analytics.md#14-성능-테스트-db-합성-데이터에서-실측-끝나면-rollback) |
 | **품질 자동화** | PR마다 백엔드·프론트엔드·브라우저 E2E를 CI로 실행하고, 세 검사가 모두 통과해야 `main`에 병합(Ruleset). 의존성은 Dependabot이 매주 제안 | [CI 설정](.github/workflows/ci.yml) · [main Ruleset](docs/ci/main-ruleset.md) |
 | **AI 활용 판단** | 학생 개인정보를 외부 AI로 보낼 수 없어 서비스에는 AI 기능을 넣지 않고 규칙 기반으로 자동화. 개발에는 AI 코딩 에이전트를 쓰되 공통 규칙, 작성자와 다른 검증자, CI로 통제 | [AI 범위 제외 결정](docs/plans/v2.1-v3.0/00_README.md#ai-범위-제외-결정) · [AGENTS.md](AGENTS.md) |
@@ -85,8 +85,10 @@ Java Swing 데스크톱 프로그램(v1.x)을 **FastAPI + React + PostgreSQL** �
 | 메시지 발송 정합성·동시성 | 원본 검사와 출결·성적 저장 사이의 경쟁 상태(TOCTOU) 등 4건 수정. 신규 회귀 테스트 23건 모두 수정 전 실패 → 수정 후 통과, 당시 전체 회귀 204건 통과 | 격리 PostgreSQL 테스트 DB, Phase 11-3(2026-11) | [정합성 수정 보고서](docs/reviews/phase11_3_integrity_remediation.md) |
 | 출결 분석 SQL 최적화 | 반 단위 출결(학생별) 쿼리 실행 시간 369.8 ms → 45.9 ms | `EXPLAIN ANALYZE` Execution Time, 테스트 DB 합성 데이터(출결 55,682행, 1년, 30명 반). API 전체 응답 시간이 아님 | [Phase 10 보고서 14절](docs/archive/phases/phase10-learning-analytics.md#14-성능-테스트-db-합성-데이터에서-실측-끝나면-rollback) |
 | 로그인 시도 제한 동시성 결함 수정 | 같은 계정 병렬 오답 30건 중 차단(429) 0건 → 25건 | 격리 DB, 단일 프로세스. 카운터가 서버 메모리에 있어 워커 1개 전제 | [보안 후속 검증](docs/reviews/phase11_2_b2_followup_results.md) |
+| 관측성 실험(ADR A16 검증) | 기존 구조화 로그로 충분하다는 A16을 부하 측정으로 검증해 **"Gap 없음"** 판정. 동시 5명 이하 p95 87~91 ms(지표), 5xx 0건. 보충 실행(H2-L)에서 풀 타임아웃 503 60건이 모두 로그 `error_type=TimeoutError`로 남아, DB 정지 503 269건(`OperationalError`)과 구분됨. 계획 단계의 "구분할 수 없다"는 가설은 틀렸다 | 로컬 PC 1대, k6 VU 1~40, uvicorn 워커 1, 격리 테스트 DB, 가상학생 60명·5개 반(2026-12-21). 운영(Render·Neon) 성능이 아님 | [측정 기록과 판정](docs/experiments/observability-results.md#판정-계획서-9절) · [ADR A16 메모](docs/plans/v2.1-v3.0/03_ARCHITECTURE_ADR.md#a16-메모-운영-로그-판단의-측정-근거-2026-12-21) |
+| 엑셀 업로드 서버 처리 시간 | 가상 학생 1,000명·50개 반 파일: 미리보기 중앙값 637.5 ms(481~696), 확정(저장+초안 생성) 16,176.5 ms(14,690~16,703). 60 → 1,000명(16.7배)에서 확정 시간 14.7배, 학생당 15.6~18.4 ms. 15회 모두 오류 없이 저장 행 수 = 엑셀 행 수 | 로컬 PC 1대(API·DB·클라이언트 동일), 워커 1, 격리 테스트 DB, 동시 사용자 없음, 규모마다 5회 중 2~5회차 중앙값(2026-12-21). 운영 성능·실제 학원 규모가 아님 | [BENCHMARK 10절](docs/BENCHMARK.md#10-서버-처리-시간--엑셀-미리보기확정-603001000명) |
 
-가상 학생 60명의 메시지 검토부터 모의 발송·결과 확인까지의 업무 시간 실측(1회, 약 5분)과 그 조건은 [BENCHMARK](docs/BENCHMARK.md)에 있습니다.
+가상 학생 60명의 메시지 검토부터 모의 발송·결과 확인까지의 업무 시간 실측(1회, 약 5분)과 그 조건은 [BENCHMARK](docs/BENCHMARK.md)에 있습니다. Java와 웹의 조작 단계 수를 코드에서 센 비교(실측 아님)는 [BENCHMARK 11절](docs/BENCHMARK.md#11-업무-조작-단계-비교-코드-기준)에 있습니다.
 다른 검증 보고서는 [기술 검증 인덱스](docs/troubleshooting/README.md)에서 찾을 수 있습니다.
 
 ## 아키텍처
@@ -164,12 +166,12 @@ data/               가상 샘플 데이터(벤치마크용 업로드 엑셀 포
 
 | 범위 | 결과 | 실행일 |
 |---|---|---|
-| 백엔드 DB 없는 테스트 | 198개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip) | 2026-12-17 |
-| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 | 2026-12-17 |
-| 프론트엔드 Vitest | 16개 파일 · 123개 실행 · 통과 (PR #23에서 분석 화면 버튼 테스트 2개 추가) | 2026-12-17 |
-| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 | 2026-12-17 |
+| 백엔드 DB 없는 테스트 | 227개 통과 + 1 skip(로컬 전용 샘플 엑셀(`.dev-data`, Git 미포함)이 없어 `test_every_sample_workbook_row_has_a_planned_student` skip) | 2026-12-21 |
+| PostgreSQL 통합 테스트(격리 테스트 DB) | 141개 실행 · 통과 | 2026-12-21 |
+| 프론트엔드 Vitest | 16개 파일 · 123개 실행 · 통과 (PR #23에서 분석 화면 버튼 테스트 2개 추가) | 2026-12-21 |
+| Playwright 브라우저 E2E (`frontend/e2e/`) | 5건 실행 · 통과 | 2026-12-21 |
 
-- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `493c0ff`의 CI, 2026-12-17, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
+- 수치는 CI에서 **실행해서 통과한 테스트 수**이며(모두 `main` `376cf59`의 CI, 2026-12-21, Backend·Frontend·E2E 3개 job 성공), 커버리지는 측정하지 않았습니다. 모든 PR은 같은 검사를 통과해야 병합됩니다.
 - 통합 테스트는 격리된 테스트 DB에서만 실행됩니다([개발 가이드 4절](docs/DEVELOPMENT_GUIDE.md#4-테스트)).
 
 ### E2E 실행 절차 (격리 테스트 DB 전용)
@@ -203,7 +205,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |
 | v2.1 계획·증빙 | [v2.1 문서 인덱스](docs/plans/v2.1-v3.0/00_README.md) · [시연 절차와 남은 항목](docs/plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md) |
-| 업무 자동화 실측 | [BENCHMARK](docs/BENCHMARK.md) |
+| 업무 시간·서버 처리 시간·조작 단계 수 | [BENCHMARK](docs/BENCHMARK.md) · [관측성 실험](docs/experiments/observability-results.md) |
 | 기술적 문제 해결·검증 | [기술 검증 인덱스](docs/troubleshooting/README.md) · [docs/reviews/](docs/reviews/) |
 | 배포·운영 | [보안 배포 설정 가이드](docs/deployment/phase11_5_security_deployment_guide.md) · [Neon 가이드](docs/deployment/phase11_5_a_neon_guide.md) |
 | 단계별 작업 기록 | [docs/archive/](docs/archive/README.md)(Phase 1~11, Java 시절 문서) |
@@ -221,7 +223,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 미구현이며 범위·일정은 정하지 않았습니다.
 - 보호자 휴대전화 기반 SMS/LMS 발송 검토. 그 전에 외부 발송과 DB 트랜잭션 분리(INT-I1)가 필요함
 - Java 버전에 있던 보강 신청 관리의 웹 이식 검토
-- 운영상 Gap이 재현되고 별도 승인이 있을 때만 조건부 v3.0(감사 이력 보완·백업 복구·관측성 등 단일 주제) 검토
+- 조건부 v3.0은 미착수입니다. 운영상 Gap이 재현되고 별도 승인이 있을 때만 단일 주제(감사 이력 보완·백업 복구 검증·관측성 등)를 검토합니다([계획](docs/plans/v2.1-v3.0/06_V30_CONDITIONAL.md)). 관측성 용량 실험은 Gap이 재현되지 않아 착수 근거가 아닙니다([판정](docs/experiments/observability-results.md#판정-계획서-9절))
 
 ## 라이선스
 
