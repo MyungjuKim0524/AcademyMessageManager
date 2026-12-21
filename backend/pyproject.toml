@@ -13,19 +13,19 @@ dependencies = [
   # openpyxl parses workbook XML through defusedxml when it is installed (entity / external
   # reference attacks refused). Already in the environment; declared so deployments have it.
   "defusedxml==0.7.1",
-  "fastapi==0.168.0",
+  "fastapi==0.168.3",
   "openpyxl==3.1.5",
   "pydantic==2.14.4",
-  "python-multipart==0.0.34",
+  "python-multipart==0.0.36",
   "SQLAlchemy==2.1.10",
   "alembic==1.20.1",
   "prometheus-client==0.27.0",
   "psycopg[binary]==3.3.10",
-  "uvicorn==0.56.0",
+  "uvicorn==0.58.0",
 ]
 
 [project.optional-dependencies]
-dev = ["httpx==0.29.0", "pytest==9.2.0", "ruff==0.17.7"]
+dev = ["httpx==0.29.0", "pytest==9.2.0", "ruff==0.17.8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
