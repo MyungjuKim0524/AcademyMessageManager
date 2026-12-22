@@ -61,7 +61,8 @@ Remove-Item Env:ACADEMY_DEV_DB_PASSWORD, Env:ACADEMY_TEST_DB_PASSWORD
 - 멈출 때는 `docker compose -f compose.postgres-test.yml stop`을 쓴다. `stop`은 볼륨을 지우지 않는다.
 
 ```powershell
-.\scripts\backup-dev-db.ps1     # 개발 DB 덤프 → data/backups/(Git 제외). 무결성·내용을 검증하고, auto 덤프는 최근 8개만 남김
+.\scripts\backup-dev-db.ps1     # 개발 DB 덤프 → data/backups/(Git 제외). 무결성·내용을 검증하고 manifest를 남긴 뒤 C: 사본까지 만듦. auto 덤프는 최근 8개만 남김
+.\scripts\restore-drill.ps1     # 최신 C: 사본을 일회용 컨테이너에 복원하고 manifest와 대조(개발·테스트 DB는 건드리지 않음)
 .\scripts\migrate-dev-db.ps1    # 개발 DB에 Alembic Migration 적용(먼저 검증된 백업을 자동으로 만들고, 실패하면 적용하지 않음)
 .\scripts\bootstrap-admin.ps1   # 최초 관리자 생성(ACADEMY_BOOTSTRAP_EMAIL·PASSWORD를 현재 세션에만 설정)
 .\scripts\start-fastapi.ps1     # FastAPI 127.0.0.1:8000
@@ -73,6 +74,7 @@ Remove-Item Env:ACADEMY_DEV_DB_PASSWORD, Env:ACADEMY_TEST_DB_PASSWORD
   - 새 Migration을 받은 뒤 `migrate-dev-db.ps1`을 실행하지 않으면 "Alembic head … is not applied" 오류로 멈춘다.
   - 개발 DB에는 Migration을 자동으로 적용하지 않는다. 적용 전 백업은 `migrate-dev-db.ps1`이 자동으로 만든다(`docs/DEVELOPMENT_HISTORY.md` 3절 "개발 DB Migration 011 적용" 사례).
 - 개발 DB 덤프는 **주 1회 이상** 직접 만든다(`.\scripts\backup-dev-db.ps1`). 개발 DB가 Docker 볼륨 한 곳에만 있어, 2026-12-19에 최신 덤프(11-21)보다 새로운 변경분을 모두 잃었다.
+- 백업은 D:(`data/backups/`)와 C:(`%LOCALAPPDATA%\AcademyLearningOps\backups`)에 자동으로 남고, 구글 드라이브에는 사람이 올린다. 복원 리허설은 Migration 추가, PostgreSQL·Docker 이미지 변경, 백업·복원 스크립트 수정 때와 포트폴리오 제출 직전에 다시 돌린다([복원 런북](database/restore-runbook.md)).
 
 ## 4. 테스트
 

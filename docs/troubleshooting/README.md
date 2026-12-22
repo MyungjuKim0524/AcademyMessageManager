@@ -15,6 +15,7 @@
 | 학생 수가 늘 때 엑셀 미리보기·확정의 서버 처리 시간 | 고정 seed 가상 엑셀, API 로그 `duration_ms` | [BENCHMARK 10절](../BENCHMARK.md#10-서버-처리-시간--엑셀-미리보기확정-603001000명)(1,000명 확정 중앙값 16,176.5 ms, 수정 없음) | `backend/scripts/generate_benchmark_workbook.py` |
 | 동시 요청으로 로그인 시도 제한 우회 | 원자적 한도 예약, 프록시 뒤 클라이언트 식별 | [phase11_2_security_audit](../reviews/phase11_2_security_audit.md) · [phase11_2_b2_results](../reviews/phase11_2_b2_results.md) · [phase11_2_b2_followup_results](../reviews/phase11_2_b2_followup_results.md#1-검증-결과)(병렬 30건 중 429: 0 → 25) | `backend/app/modules/auth/service.py`, `backend/tests/test_phase112b2_login_integration.py` |
 | 통합 테스트 실행기가 PowerShell 5.1에서 테스트 DB 검사를 건너뜀(Fail-open) | 테스트 DB 격리, 실행 전 정체 확인 | [phase11_0_test_guard_fix](../reviews/phase11_0_test_guard_fix.md) | `scripts/run-postgres-integration.ps1` |
+| 덤프가 실제로 복원되는지 확인한 적 없고, 덤프와 Docker 데이터가 같은 디스크에 있음(ADR A17) | `pg_restore`, 일회용 컨테이너, 백업 시점 manifest 대조, 부정 대조(손상 덤프·변조 manifest) | [복원 런북](../database/restore-runbook.md#4-2026-12-22-리허설-결과) | `scripts/backup-dev-db.ps1`, `scripts/restore-drill.ps1` |
 
 그 밖의 점검: [보안 감사 SEC-01~11](../reviews/phase11_2_security_audit.md#9-발견-문제와-근거) · [실행 모드·계정 보안](../reviews/phase11_4_b_runtime_account_results.md) · [아키텍처 리뷰](../reviews/phase10_5_architecture_review.md) · [릴리스 준비도](../reviews/phase11_4_release_readiness.md) · 전체 목록은 [reviews/](../reviews/)
 
