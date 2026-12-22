@@ -23,7 +23,7 @@ pip·npm·Ruff·pytest 캐시, coverage, 임시 파일은 프로젝트 안의 `.
 
 - 이미 정상 동작하는 가상환경(`backend/.venv`)과 `node_modules`는 다시 설치하지 않는다.
 - Docker 컨테이너·볼륨·디스크 이미지는 검증 작업 중에 옮기거나 지우거나 초기화하지 않는다. Docker 데이터 위치는 각자의 PC 설정을 따른다.
-- Docker 데이터가 있는 드라이브의 **여유 공간을 유지한다.** `docker_data.vhdx`는 쓰는 만큼 커지는 파일이라, 호스트 드라이브의 공간이 부족하거나 드라이브가 응답하지 않아 PC가 강제 재부팅되면 안의 파일시스템이 손상되어 DB 볼륨이 통째로 사라질 수 있다([2026-12-19 장애 기록](troubleshooting/docker-data-disk-corruption-2026-12.md)). `.\scripts\check-dev-environment.ps1`이 여유 공간(기본 경고 100GB, 위험 30GB)과 최신 개발 DB 덤프의 경과일(기본 7일)을 점검하고, `start-fastapi.ps1`이 시작할 때 자동으로 경고한다.
+- Docker 데이터가 있는 드라이브의 **여유 공간을 유지한다.** `docker_data.vhdx`는 쓰는 만큼 커지는 파일이라, 호스트 드라이브의 공간이 부족하거나 드라이브가 응답하지 않아 PC가 강제 재부팅되면 안의 파일시스템이 손상되어 DB 볼륨이 통째로 사라질 수 있다([2026-12-19 장애 기록](troubleshooting/docker-data-disk-corruption-2026-12.md)). `.\scripts\check-dev-environment.ps1`이 여유 공간(기본 경고 100GB, 위험 30GB), 최신 개발 DB 덤프의 경과일(기본 7일), 그 덤프의 C: 사본 유무를 점검하고, `start-fastapi.ps1`이 시작할 때 자동으로 경고한다.
 - 드라이브를 교체하거나 분리하거나 PC를 오래 절전에 두기 전에 **Docker Desktop을 먼저 종료한다.**
 - Docker 데이터가 USB 저장장치에 있으면 **USB 선택적 절전을 끈다.** 2026-12-19 장애에서 PC 정지의 직접 원인은 USB 저장장치(예전 microSD 리더)가 전원 복귀 요청에 응답하지 않은 것이었다(장애 기록 4.3절). 관리자 권한이 필요 없고, 현재 전원 구성에만 적용된다.
   ```powershell
