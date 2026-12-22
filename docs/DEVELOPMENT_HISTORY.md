@@ -440,7 +440,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 - 보강 신청 관리의 웹 이식(Java v1.x 기능 누락, 9.9절). 배포 후 검토한다.
 - AI 기능: 2026-11-28에 범위에서 제외했다(학생 개인정보 보호). 재검토 조건은 [`plans/v2.1-v3.0/00_README.md`](plans/v2.1-v3.0/00_README.md) "AI 범위 제외 결정"
 - 실제 발송 채널과 발송 트랜잭션 분리(INT-I1), 발송 이력 전용 화면
-- 운영 모니터링, 백업·복구(P1 백업 훈련 `12-03`은 v2.1에서 제외), CI의 `pip-audit`·`npm audit` 단계. CI 자체는 v2.1에서 구축했고, 의존성 보안 알림·업데이트는 Dependabot으로 받는다(2026-12-15)
+- 운영 모니터링, 운영 DB(Neon) 백업·복구 검증(P1 백업 훈련 `12-03`은 v2.1에서 제외. 개발 DB 복원 리허설은 2026-12-22에 따로 했다, 3절), CI의 `pip-audit`·`npm audit` 단계. CI 자체는 v2.1에서 구축했고, 의존성 보안 알림·업데이트는 Dependabot으로 받는다(2026-12-15)
 - Kafka 이벤트(보류)
 
 ## 8. Future Roadmap

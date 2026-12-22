@@ -201,7 +201,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 | 설치·실행·테스트 | [개발 가이드](docs/DEVELOPMENT_GUIDE.md) · [backend/README](backend/README.md) · [frontend/README](frontend/README.md) |
 | 버전별 변경 이력 | [Development History](docs/DEVELOPMENT_HISTORY.md) |
 | 기술적 의사결정 근거 | [Engineering Retrospective](docs/ENGINEERING_RETROSPECTIVE.md) · [ADR 0001 로컬 세션 인증](docs/decisions/0001-local-session-authentication.md) · [ADR 0002 모듈형 모놀리스(MSA 미도입)](docs/decisions/0002-modular-monolith.md) |
-| 데이터베이스 구조 | [ERD](docs/database/ERD.md)(현재, 자동 생성) · [Oracle → PostgreSQL 전환](docs/database/oracle-to-postgresql-migration.md) · 이전 ERD(v1.2·v1.3, `docs/database/`) |
+| 데이터베이스 구조·백업 | [ERD](docs/database/ERD.md)(현재, 자동 생성) · [Oracle → PostgreSQL 전환](docs/database/oracle-to-postgresql-migration.md) · [개발 DB 백업·복원 런북](docs/database/restore-runbook.md) · 이전 ERD(v1.2·v1.3, `docs/database/`) |
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |
 | v2.1 계획·증빙 | [v2.1 문서 인덱스](docs/plans/v2.1-v3.0/00_README.md) · [Phase 12 기준선](docs/plans/v2.1-v3.0/evidence/phase12_baseline.md) · [Phase 13 분석 재사용 추적](docs/plans/v2.1-v3.0/evidence/phase13_analytics_traceability.md) · [시연 절차와 남은 항목](docs/plans/v2.1-v3.0/evidence/phase14_demo_and_open_items.md) |
