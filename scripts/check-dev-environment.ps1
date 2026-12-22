@@ -3,13 +3,15 @@ param(
     [switch]$WarnOnly,
     [int]$WarnFreeGB = 100,
     [int]$CriticalFreeGB = 30,
-    [int]$BackupMaxAgeDays = 7
+    [int]$BackupMaxAgeDays = 7,
+    [string]$MirrorDir = $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'AcademyLearningOps\backups' } else { '' })
 )
-# Two checks that would have caught the 2026-12-19 Docker data-disk loss
+# Three checks that guard against the 2026-12-19 Docker data-disk loss
 # (docs/troubleshooting/docker-data-disk-corruption-2026-12.md):
 #   1. free space on the drive that holds Docker's data disk (docker_data.vhdx grows as it is written;
 #      on a full host drive the writes inside it can be lost and the ext4 inside corrupts)
 #   2. age of the newest development database dump in data/backups/
+#   3. mirror copy of the newest dump in the secondary backup folder ($MirrorDir)
 # Read-only: it changes nothing and prints no secrets.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -64,6 +66,23 @@ else {
     else {
         Report 'OK' ("Newest dev DB dump is {0} day(s) old: {1}" -f $age, $newest.Name)
     }
+}
+
+# --- 3. Mirror copy of newest development database dump
+if (-not $newest) {
+    Report 'WARN' 'Cannot verify backup mirror: no development database dump in data/backups/.'
+    $level = [Math]::Max($level, 1)
+}
+elseif ([string]::IsNullOrWhiteSpace($MirrorDir) -or -not (Test-Path -LiteralPath $MirrorDir)) {
+    Report 'WARN' ("Backup mirror folder does not exist (missing copy of {0}). Run .\scripts\backup-dev-db.ps1" -f $newest.Name)
+    $level = [Math]::Max($level, 1)
+}
+elseif (Test-Path -LiteralPath (Join-Path $MirrorDir $newest.Name)) {
+    Report 'OK' ("Backup mirror has copy of newest dump: {0}" -f $newest.Name)
+}
+else {
+    Report 'WARN' ("Backup mirror is missing newest dump: {0}. Run .\scripts\backup-dev-db.ps1" -f $newest.Name)
+    $level = [Math]::Max($level, 1)
 }
 
 if (-not $WarnOnly -and $level -ge 2) { exit 2 }

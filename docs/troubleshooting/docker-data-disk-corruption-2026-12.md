@@ -197,6 +197,7 @@ containerd: failed to load plugin ... error="invalid database"
 | 실험 결과는 volume에만 두지 말고 측정 직후 호스트에 복사해 기록한다 | 측정 결과 소실 | **적용됨** — `observability/export-k6-results.ps1`, `docs/experiments/observability-results.md`, `observability/README.md` 기록 절. 실제 k6 결과로 돌려 본 적은 없음(측정 재실행 시 확인) |
 | 위 규칙을 개발 가이드에 적는다 | 지식이 개인에게만 있음 | **적용됨** — `docs/DEVELOPMENT_GUIDE.md` |
 | 드라이브를 교체하거나 분리하기 전에 Docker Desktop을 종료한다 | 사용 중 디스크 분리로 인한 손상 | 개발 가이드에 규칙만 추가. 강제 수단 없음 |
+| 덤프를 Docker 데이터와 다른 디스크(C:)에도 남기고, 실제로 복원되는지 일회용 컨테이너에서 확인한다 | 덤프와 Docker 데이터가 같은 USB SSD에 있음, 복원 가능성 미확인 | **적용됨**(2026-12-22) — `backup-dev-db.ps1`이 manifest와 C: 사본을 만들고, `restore-drill.ps1`로 C: 사본을 복원해 3회 모두 통과. 손상 덤프·변조 manifest는 의도대로 실패. 구글 드라이브 업로드는 사람의 몫([복원 런북](../database/restore-runbook.md)) |
 | 중요한 volume은 주기적으로 `docker run --rm -v ...`로 tar 백업한다 | 단일 vhdx 의존 | 미적용 — 개발 DB는 덤프로 대체. 관측 volume은 내보내기 스크립트로 대체 |
 | 정지를 일으킨 예전 microSD 리더(`SMI USB DISK`, E:)를 쓰지 않고 분리해 둔다. 필요할 때만 연결하고, 연결한 채 Docker 데이터나 측정을 두지 않는다 | 4.3절에서 확인한 직접 원인 장치 | **적용됨**(2026-12-19, 사용자가 분리). `Get-CimInstance Win32_DiskDrive`와 장치 목록에 `SMI USB DISK`(`VID_090C`)가 없음을 확인했다 |
 | 현재 SSD(D:)에서도 USB 선택적 절전을 끈다(전원 구성 `powercfg`, 장치 관리자) | 같은 유형의 전원 복귀 실패. 현재 SSD에서는 재현된 적이 없어 **예방 수준** | **적용됨**(2026-12-19, 균형 조정 전원 구성의 AC·DC 모두 색인 `0` = 사용 안 함을 `powercfg /q`로 확인. 적용 전에는 둘 다 `1`). 이 PC의 Windows 설정이라 저장소에서 강제할 수 없고 전원 구성을 바꾸면 다시 확인해야 한다. 방법은 [개발 가이드 2절](../DEVELOPMENT_GUIDE.md) |
@@ -232,3 +233,4 @@ containerd: failed to load plugin ... error="invalid database"
 - [Docker Desktop 안전 복구 보고서](docker-desktop-safe-recovery.md) — 2026-11-15, 같은 유형의 시작 실패 재발
 - [관측성 용량 실험 계획](../experiments/observability-capacity-plan.md) · [실행 방법](../../observability/README.md) · [측정 기록](../experiments/observability-results.md) — 3일차 측정은 이 사건 이후 처음부터 다시 하고, 중단된 4회는 참고로만 남긴다
 - [AGENTS.md](../../AGENTS.md) 4절 — 개발 DB 마이그레이션 전 백업, Docker 컨테이너·볼륨 보존 규칙
+- [개발 DB 백업·복원 런북](../database/restore-runbook.md) — 2026-12-22, 이 사건 뒤 남은 빈틈(같은 디스크의 백업, 복원 미확인)을 닫은 리허설

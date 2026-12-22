@@ -55,6 +55,7 @@
 ## 5. 로컬 환경 (Windows)
 
 - C 드라이브 공간이 부족하다. 캐시·임시 파일·백업·결과물은 D 드라이브에 둔다. 명령 전에 `. .\scripts\use-d-drive-dev-env.ps1`을 현재 세션에만 적용한다.
+  - 예외: 개발 DB 덤프의 C: 사본(`%LOCALAPPDATA%\AcademyLearningOps\backups`, KB 단위)은 허용한다. Docker 데이터와 다른 디스크에 사본을 두기 위해서다(2026-12-21 사용자 승인, [복원 런북](docs/database/restore-runbook.md)).
 - Docker 데이터 드라이브는 USB 저장장치다. 오래 걸리는 실행(측정 등)을 시작하기 전에 `scripts/check-dev-environment.ps1`을 실행하고, `Get-CimInstance Win32_DiskDrive`에 예전 microSD 리더(`SMI USB DISK`)가 보이면 사용자에게 알린다([장애 기록](docs/troubleshooting/docker-data-disk-corruption-2026-12.md) 4.3절).
 - 정상 동작하는 `backend/.venv`와 `node_modules`는 다시 설치하지 않는다. 새 의존성은 사용자 승인 후에만 추가한다.
 - Dependabot PR(`.github/dependabot.yml`)은 자동 병합하지 않는다. CI 세 Job 통과와 사용자 승인 후에만 병합한다. 백엔드 PR은 Dependabot이 `pyproject.toml`과 `backend/requirements/ci-constraints.txt`를 함께 고친다(2026-12-15 확인). 한쪽만 바뀌어 Backend가 실패하면 constraints를 다시 만든다(설정 파일 주석 참고).

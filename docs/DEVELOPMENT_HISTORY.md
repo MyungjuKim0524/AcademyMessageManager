@@ -281,6 +281,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - 같은 환경에서 엑셀 미리보기·확정의 서버 처리 시간(60·300·1,000명)을 쟀고, Java와 웹의 조작 단계 수를 코드에서 셌다([BENCHMARK](BENCHMARK.md) 10·11절, 단계 수는 PR #39). 서버 처리 시간 측정(PR #38)에 가상 엑셀 생성 스크립트와 그 테스트(`tests/test_benchmark_workbook.py`, 16개 항목)가 더해져 DB 없는 테스트가 211 → 227개가 됐다.
   - PR #36 병합 뒤 `main` CI의 Frontend job에서 Vitest 1건이 실패했다(6절 표). 관심 학생 응답보다 먼저 기간 문구를 찾는 테스트의 타이밍 경합이었고, 200 ms 지연으로 재현한 뒤 테스트만 고쳤다(PR #37). PR #22와 같은 유형이다.
   - 판정에 따라 조건부 v3.0은 착수하지 않고 보류했다(PR #42, 8절). 백업·복구 검증은 릴리스가 아니라 필요할 때 복원 리허설·런북 문서로 다룬다.
+- **개발 DB 복원 리허설(2026-12-21~22)**: 덤프와 Docker 데이터가 같은 USB SSD에 있고 실제 복원을 확인한 적이 없다는 두 빈틈을 닫았다. 백업 스크립트가 내용 지문(manifest)과 C: 사본을 함께 만들고, 리허설 스크립트가 C: 사본을 일회용 컨테이너에 복원해 대조한다. 공식 3회 모두 통과(`pg_restore` 중앙값 0.45초)했고, 손상 덤프·변조 manifest는 의도대로 실패했다. 운영 DB(Neon)는 검증하지 않았다([복원 런북](database/restore-runbook.md)).
 
 ## 4. Database Architecture
 
