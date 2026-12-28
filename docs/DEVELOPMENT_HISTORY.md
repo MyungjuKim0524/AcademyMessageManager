@@ -1,6 +1,6 @@
 # Academy LearningOps — Development History & Architecture
 
-작성일: 2026-11-10 · **최종 갱신: 2026-12-21 (v2.1 릴리스, 릴리스 후 CI 보강·main Ruleset, 에이전트 규칙·Dependabot·의존성 갱신, 관측성 실험·서버 처리 시간·조작 단계 비교 반영)**  
+작성일: 2026-11-10 · **최종 갱신: 2026-12-22 (v2.1 릴리스, 릴리스 후 CI 보강·main Ruleset, 에이전트 규칙·Dependabot·의존성 갱신, 관측성 실험·서버 처리 시간·조작 단계 비교, 개발 DB 복원 리허설 반영)**  
 근거 기준:
 - 현재 저장소의 소스·설정·Alembic 마이그레이션, `docs/` Phase 보고서와 `docs/reviews/` 결과 문서
 - 기존 Java 저장소(GitHub `AcademyMessageManager`)의 태그 `v1.0-legacy`·`v1.1.0`·`v1.2.0`. 태그 시점의 코드를 직접 읽어 확인했고, 릴리스 설명만으로 구현을 단정하지 않았다.
