@@ -36,7 +36,7 @@ defusedxml==0.7.1
     # via academy-learningops-backend (pyproject.toml)
 et-xmlfile==2.0.0
     # via openpyxl
-fastapi==0.168.3
+fastapi==0.168.4
     # via academy-learningops-backend (pyproject.toml)
 h11==0.16.0
     # via
@@ -66,9 +66,9 @@ pluggy==1.7.0
     # via pytest
 prometheus-client==0.27.0
     # via academy-learningops-backend (pyproject.toml)
-psycopg==3.3.10
+psycopg==3.3.11
     # via academy-learningops-backend (pyproject.toml)
-psycopg-binary==3.3.10
+psycopg-binary==3.3.11
     # via psycopg
 pycparser==3.12
     # via cffi
@@ -78,11 +78,11 @@ pydantic==2.14.4
     #   fastapi
 pydantic-core==2.50.5
     # via pydantic
-pygments==2.21.0
+pygments==2.21.1
     # via pytest
 pytest==9.2.0
     # via academy-learningops-backend (pyproject.toml)
-python-multipart==0.0.36
+python-multipart==0.0.37
     # via academy-learningops-backend (pyproject.toml)
 ruff==0.17.8
     # via academy-learningops-backend (pyproject.toml)
@@ -90,7 +90,7 @@ sqlalchemy==2.1.10
     # via
     #   academy-learningops-backend (pyproject.toml)
     #   alembic
-starlette==1.10.0
+starlette==1.11.2
     # via fastapi
 typing-extensions==4.16.0
     # via
