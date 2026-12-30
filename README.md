@@ -187,7 +187,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 
 2026-11-24에 배포를 완료했습니다: **https://academy-message-manager.vercel.app**
 - 구성: Vercel(React) · Render(FastAPI) · Neon(PostgreSQL). Vercel이 `/api` 요청을 Render로 전달합니다(`frontend/vercel.json`).
-- 운영 DB에는 시연용 가상 데이터만 있습니다.
+- 운영 DB에는 시연용 가상 데이터만 있습니다. 실제 학원 데이터는 넣지 않기로 했고, 넣으려면 [실데이터 도입 전 체크리스트](docs/deployment/real-data-readiness-checklist.md)를 먼저 통과해야 합니다([ADR 0003](docs/decisions/0003-virtual-data-only.md)).
 - Render 무료 인스턴스는 유휴 시간 뒤 잠듭니다. 로그인 화면이 먼저 `/api/health`로 서버를 깨우고(최대 90초 대기), 응답이 온 뒤에 로그인 요청을 보냅니다.
 - 배포 실행 모드(`ACADEMY_DB_MODE=production`)는 시작할 때 설정을 검증하고, 안전하지 않으면 시작을 거부합니다.
 - 배포 후 점검: Render 기동·환경변수, Neon 연결, 워커·인스턴스 1개, 세션 쿠키 속성, API 문서 비공개를 확인했습니다.
@@ -200,7 +200,7 @@ E2E 테스트는 격리 테스트 DB 상태를 변경하므로 **실행할 때�
 |---|---|
 | 설치·실행·테스트 | [개발 가이드](docs/DEVELOPMENT_GUIDE.md) · [backend/README](backend/README.md) · [frontend/README](frontend/README.md) |
 | 버전별 변경 이력 | [Development History](docs/DEVELOPMENT_HISTORY.md) |
-| 기술적 의사결정 근거 | [Engineering Retrospective](docs/ENGINEERING_RETROSPECTIVE.md) · [ADR 0001 로컬 세션 인증](docs/decisions/0001-local-session-authentication.md) · [ADR 0002 모듈형 모놀리스(MSA 미도입)](docs/decisions/0002-modular-monolith.md) |
+| 기술적 의사결정 근거 | [Engineering Retrospective](docs/ENGINEERING_RETROSPECTIVE.md) · [ADR 0001 로컬 세션 인증](docs/decisions/0001-local-session-authentication.md) · [ADR 0002 모듈형 모놀리스(MSA 미도입)](docs/decisions/0002-modular-monolith.md) · [ADR 0003 가상 데이터만 운영](docs/decisions/0003-virtual-data-only.md) |
 | 데이터베이스 구조·백업 | [ERD](docs/database/ERD.md)(현재, 자동 생성) · [Oracle → PostgreSQL 전환](docs/database/oracle-to-postgresql-migration.md) · [개발 DB 백업·복원 런북](docs/database/restore-runbook.md) · 이전 ERD(v1.2·v1.3, `docs/database/`) |
 | API 계약 | [API 명세](docs/api/README.md) · [openapi.json](docs/api/openapi.json) |
 | 분석 지표 산식 | [분석 지표 정의](docs/analytics/phase10-metric-definitions.md) |

@@ -1,6 +1,6 @@
 # Academy LearningOps — Development History & Architecture
 
-작성일: 2026-11-10 · **최종 갱신: 2026-12-22 (v2.1 릴리스, 릴리스 후 CI 보강·main Ruleset, 에이전트 규칙·Dependabot·의존성 갱신, 관측성 실험·서버 처리 시간·조작 단계 비교, 개발 DB 복원 리허설 반영)**  
+작성일: 2026-11-10 · **최종 갱신: 2026-12-31 (v2.1 릴리스, 릴리스 후 CI 보강·main Ruleset, 에이전트 규칙·Dependabot·의존성 갱신, 관측성 실험·서버 처리 시간·조작 단계 비교, 개발 DB 복원 리허설, 데이터 범위 ADR 0003 반영)**  
 근거 기준:
 - 현재 저장소의 소스·설정·Alembic 마이그레이션, `docs/` Phase 보고서와 `docs/reviews/` 결과 문서
 - 기존 Java 저장소(GitHub `AcademyMessageManager`)의 태그 `v1.0-legacy`·`v1.1.0`·`v1.2.0`. 태그 시점의 코드를 직접 읽어 확인했고, 릴리스 설명만으로 구현을 단정하지 않았다.
@@ -282,6 +282,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
   - PR #36 병합 뒤 `main` CI의 Frontend job에서 Vitest 1건이 실패했다(6절 표). 관심 학생 응답보다 먼저 기간 문구를 찾는 테스트의 타이밍 경합이었고, 200 ms 지연으로 재현한 뒤 테스트만 고쳤다(PR #37). PR #22와 같은 유형이다.
   - 판정에 따라 조건부 v3.0은 착수하지 않고 보류했다(PR #42, 8절). 백업·복구 검증은 릴리스가 아니라 필요할 때 복원 리허설·런북 문서로 다룬다.
 - **개발 DB 복원 리허설(2026-12-21~22)**: 덤프와 Docker 데이터가 같은 USB SSD에 있고 실제 복원을 확인한 적이 없다는 두 빈틈을 닫았다. 백업 스크립트가 내용 지문(manifest)과 C: 사본을 함께 만들고, 리허설 스크립트가 C: 사본을 일회용 컨테이너에 복원해 대조한다. 공식 3회 모두 통과(`pg_restore` 중앙값 0.45초)했고, 손상 덤프·변조 manifest는 의도대로 실패했다. 운영 DB(Neon)는 검증하지 않았다([복원 런북](database/restore-runbook.md)).
+- **데이터 범위 결정(2026-12-31, PR #50)**: 운영 범위를 가상 데이터 포트폴리오로 확정했다([ADR 0003](decisions/0003-virtual-data-only.md)). 남은 개인정보 보호 후보(학생 파기, 필드 암호화, 클라우드 처리 위치, 운영 DB 복원)는 실데이터가 없으면 설계값을 정할 수 없다. 학생 기록은 `RESTRICT` FK로 여러 테이블에 묶여 있고, 엑셀 매칭은 이름+학교 유일 인덱스에 기대기 때문이다. 그래서 구현하지 않고 도입 조건만 [실데이터 도입 전 체크리스트](deployment/real-data-readiness-checklist.md)에 적었다. 코드 변경은 없다.
 
 ## 4. Database Architecture
 
@@ -438,6 +439,7 @@ Java 경로(Swing / Java HttpServer → service → port → JDBC → PostgreSQL
 ### 미완료
 
 - 보강 신청 관리의 웹 이식(Java v1.x 기능 누락, 9.9절). 배포 후 검토한다.
+- 실데이터 도입: 하지 않기로 했다(ADR 0003, 2026-12-31). 조건은 [실데이터 도입 전 체크리스트](deployment/real-data-readiness-checklist.md)
 - AI 기능: 2026-11-28에 범위에서 제외했다(학생 개인정보 보호). 재검토 조건은 [`plans/v2.1-v3.0/00_README.md`](plans/v2.1-v3.0/00_README.md) "AI 범위 제외 결정"
 - 실제 발송 채널과 발송 트랜잭션 분리(INT-I1), 발송 이력 전용 화면
 - 운영 모니터링, 운영 DB(Neon) 백업·복구 검증(P1 백업 훈련 `12-03`은 v2.1에서 제외. 개발 DB 복원 리허설은 2026-12-22에 따로 했다, 3절), CI의 `pip-audit`·`npm audit` 단계. CI 자체는 v2.1에서 구축했고, 의존성 보안 알림·업데이트는 Dependabot으로 받는다(2026-12-15)
